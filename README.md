@@ -332,10 +332,10 @@ Every command takes `--format` (`-f`), like gcloud:
 | `table` | Tables and grids (the default) |
 | `json`, `yaml` | All the data |
 | `csv` | One row per item, nested fields as dotted columns |
-| `value(FIELD,...)` | Tab separated values for scripts, e.g. `value(date,clues,depth)` |
+| `value(FIELD,...)` | Tab separated values for scripts, e.g. `value(date,clue_count,depth)` |
 
 ```bash
-atlg bracket-city 2026-10-08 -f "value(date,clues,depth)"
+atlg bracket-city 2026-10-08 -f "value(date,clue_count,depth)"
 atlg stats -f json | jq .
 ```
 
