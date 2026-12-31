@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/lukwam/atlantic-games/security/advisories/new
+    about: Report a security vulnerability privately (see SECURITY.md).
+  - name: The Atlantic Games & Account Support
+    url: https://www.theatlantic.com/games/
+    about: This project is unofficial; contact The Atlantic directly for account, subscription, or puzzle issues.

@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a bug in the atlantic-games library, CLI, MCP server, or REST API
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Never include your `atljwt6` cookie, other Atlantic cookies, or private saved-game data.**"
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Python library (AtlanticGamesClient / AsyncAtlanticGamesClient)
+        - CLI (atlg)
+        - MCP server (atlg-mcp)
+        - REST API (atlgames.api)
+        - Crossword export (.puz / .ipuz / .xml)
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Method call, `atlg` command, MCP tool, or API route (include puzzle date or ID if relevant)
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message / actual behavior
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Python & atlantic-games version
+      placeholder: "Python 3.12, atlantic-games 0.4.6"
