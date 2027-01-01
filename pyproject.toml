@@ -90,3 +90,9 @@ select = ["E", "F", "W", "I"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
+
+# typer 0.35+ (Python 3.11+) deprecates Option(min=...) in favor of ge=...,
+# which isn't available on Python 3.10 / typer <0.35.
+[[tool.ty.overrides]]
+include = ["src/atlgames/cli/archive.py", "src/atlgames/cli/puzzles.py"]
+rules.deprecated = "ignore"
