@@ -250,20 +250,32 @@ def status_of(game: GameState | None) -> str:
 
 def bracket_city_result(day: str, game: BracketCityGame | None) -> dict:
     """One date's Bracket City result from a saved game."""
-    data = game.data if game else None
     status = status_of(game)
-    played = status != "not played"
+    if game is None or status == "not played":
+        return {
+            "date": day,
+            "status": status,
+            "solved_clues": 0,
+            "wrong_guesses": None,
+            "keystrokes": None,
+            "minimum_keystrokes": None,
+            "efficiency": None,
+            "peeks": None,
+            "hints": None,
+            "solved_on_the_day": None,
+        }
+    data = game.data
     return {
         "date": day,
         "status": status,
-        "solved_clues": len(data.solvedExpressions) if played else 0,
-        "wrong_guesses": data.wrongGuesses if played else None,
-        "keystrokes": data.totalKeystrokes if played else None,
-        "minimum_keystrokes": data.minimumKeystrokes if played else None,
-        "efficiency": round(game.efficiency, 3) if played and game.efficiency is not None else None,
-        "peeks": len(data.peekedClues) + len(data.megaPeekedClues) if played else None,
-        "hints": len(data.hintModeClues) if played else None,
-        "solved_on_the_day": data.solvedOnPubDate if played else None,
+        "solved_clues": len(data.solvedExpressions),
+        "wrong_guesses": data.wrongGuesses,
+        "keystrokes": data.totalKeystrokes,
+        "minimum_keystrokes": data.minimumKeystrokes,
+        "efficiency": round(game.efficiency, 3) if game.efficiency is not None else None,
+        "peeks": len(data.peekedClues) + len(data.megaPeekedClues),
+        "hints": len(data.hintModeClues),
+        "solved_on_the_day": data.solvedOnPubDate,
     }
 
 

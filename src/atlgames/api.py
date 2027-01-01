@@ -26,6 +26,7 @@ import math
 from typing import Any
 from typing import AsyncIterator
 from typing import Optional
+from typing import cast
 
 try:
     from fastapi import APIRouter
@@ -148,12 +149,12 @@ async def transport_error_handler(request: Request, exc: httpx.TransportError) -
 
 def add_exception_handlers(app: FastAPI) -> None:
     """Return Atlantic errors from the client as HTTP responses instead of 500s."""
-    app.add_exception_handler(AtlanticGamesNotFoundError, atlantic_not_found_handler)
-    app.add_exception_handler(AtlanticGamesAuthenticationError, atlantic_authentication_handler)
-    app.add_exception_handler(AtlanticGamesRateLimitError, atlantic_rate_limit_handler)
-    app.add_exception_handler(AtlanticGamesHTTPError, atlantic_http_error_handler)
-    app.add_exception_handler(AtlanticGamesParseError, atlantic_parse_error_handler)
-    app.add_exception_handler(httpx.TransportError, transport_error_handler)
+    app.add_exception_handler(AtlanticGamesNotFoundError, cast(Any, atlantic_not_found_handler))
+    app.add_exception_handler(AtlanticGamesAuthenticationError, cast(Any, atlantic_authentication_handler))
+    app.add_exception_handler(AtlanticGamesRateLimitError, cast(Any, atlantic_rate_limit_handler))
+    app.add_exception_handler(AtlanticGamesHTTPError, cast(Any, atlantic_http_error_handler))
+    app.add_exception_handler(AtlanticGamesParseError, cast(Any, atlantic_parse_error_handler))
+    app.add_exception_handler(httpx.TransportError, cast(Any, transport_error_handler))
 
 
 def create_app(**kwargs: Any) -> FastAPI:
@@ -162,7 +163,7 @@ def create_app(**kwargs: Any) -> FastAPI:
     Keyword arguments are passed to FastAPI and override the defaults, for
     example ``create_app(title="My Atlantic API", docs_url=None)``.
     """
-    settings = {
+    settings: dict[str, Any] = {
         "title": "Atlantic Games API",
         "description": (
             "Unofficial, read-only API for The Atlantic's games, built with "
@@ -431,8 +432,10 @@ class ExportFormat(str, enum.Enum):
     xml = "xml"
 
 
-_DOWNLOAD_RESPONSES = {200: {"content": {media: {} for media in formats.MEDIA_TYPES.values()}},
-                       422: {"description": "The puzzle can't be saved in this format"}}
+_DOWNLOAD_RESPONSES: dict[int | str, dict[str, Any]] = {
+    200: {"content": {media: {} for media in formats.MEDIA_TYPES.values()}},
+    422: {"description": "The puzzle can't be saved in this format"},
+}
 
 
 def _download(puzzle: CrosswordPuzzle, file_format: ExportFormat) -> Response:
