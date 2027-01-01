@@ -28,11 +28,12 @@ The tests mock every service, so they run offline and don't need cookies.
 Each client test runs against both `AtlanticGamesClient` and
 `AsyncAtlanticGamesClient`.
 
-Lint with ruff, which CI also runs, or install the pre-commit hooks to run it
-on every commit:
+Lint with ruff and type-check with ty, which CI also runs, or install the
+pre-commit hooks to run lint checks on every commit:
 
 ```bash
 ruff check
+ty check src
 pre-commit install
 ```
 

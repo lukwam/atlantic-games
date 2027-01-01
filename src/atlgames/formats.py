@@ -316,7 +316,7 @@ def latin1(text: str, what: str, problems: list[str]) -> bytes:
         return b""
 
 
-def checksum(data: bytes, value: int = 0) -> int:
+def checksum(data: bytes | bytearray, value: int = 0) -> int:
     """The .puz checksum."""
     for byte in data:
         value = ((value >> 1) | 0x8000) if value & 1 else value >> 1

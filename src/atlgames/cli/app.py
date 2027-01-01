@@ -53,7 +53,7 @@ def create_app(
     (atlantic-games' version by default), and other keyword arguments are
     passed to ``typer.Typer``.
     """
-    settings_kwargs = {
+    settings_kwargs: dict[str, Any] = {
         "name": name,
         "no_args_is_help": True,
         "rich_markup_mode": "rich",

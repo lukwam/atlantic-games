@@ -15,6 +15,7 @@ from typing import Any
 from typing import Dict
 from typing import List
 from typing import TypeVar
+from typing import overload
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
@@ -107,6 +108,14 @@ def _ms(value: int | float | None) -> datetime.datetime | None:
 
 
 _TAGS = re.compile(r"<[^>]+>")
+
+
+@overload
+def strip_html(text: str) -> str: ...
+
+
+@overload
+def strip_html(text: None) -> None: ...
 
 
 def strip_html(text: str | None) -> str | None:

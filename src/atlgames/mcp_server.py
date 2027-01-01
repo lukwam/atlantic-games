@@ -496,7 +496,7 @@ async def bracket_city_history(date_start: str | None = None, date_end: str | No
     """
     first, last = window(date_start, date_end)
     async with client() as atl:
-        dates = [d for d in await atl.bracket_city_dates() if first <= d <= last]
+        dates = [d for d in await atl.bracket_city_dates() if (not first or first <= d) and d <= last]
         played = await atl.bracket_city_games(first, last)
     return views.bracket_city_results(dates, played)
 

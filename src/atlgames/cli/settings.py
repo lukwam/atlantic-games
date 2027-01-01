@@ -75,6 +75,8 @@ def login(
         account = account_from_cookies(cookies)
     except ValueError as err:
         raise typer.BadParameter(str(err)) from None
+    if account is None:
+        raise typer.BadParameter(f"No {SESSION_COOKIE} cookie found.")
 
     profile = state.active_profile
     if account.expired:
