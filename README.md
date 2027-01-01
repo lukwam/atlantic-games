@@ -31,7 +31,7 @@ pip install atlantic-games
 ```
 
 The package installs as `atlantic-games` and is imported as `atlgames`.
-Python 3.10 or newer is required.
+Python 3.11 or newer is required.
 
 ## Quick start
 
