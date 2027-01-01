@@ -4,6 +4,7 @@
 error handling, so other tools can build their own command line on top of
 atlg's.
 """
+
 import re
 import sys
 from typing import Annotated
@@ -78,8 +79,11 @@ def create_app(
         ] = None,
         cookies: Annotated[
             Optional[str],
-            typer.Option("--cookies", help=f"Atlantic cookies for this command, e.g. atljwt6=... (or set "
-                                           f"{COOKIES_ENV}).", show_default=False),
+            typer.Option(
+                "--cookies",
+                help=f"Atlantic cookies for this command, e.g. atljwt6=... (or set {COOKIES_ENV}).",
+                show_default=False,
+            ),
         ] = None,
         fmt: output.FormatOption = None,
         version: Annotated[
@@ -153,8 +157,7 @@ def run(app: typer.Typer) -> None:
     except KeyboardInterrupt:
         sys.exit(130)
     except Exception as err:  # noqa: BLE001 - never print a traceback that may contain cookies
-        output.err_console.print(f"[red]Error:[/red] {type(err).__name__}: {escape(redact(str(err)))}",
-                                 highlight=False)
+        output.err_console.print(f"[red]Error:[/red] {type(err).__name__}: {escape(redact(str(err)))}", highlight=False)
         sys.exit(1)
 
 

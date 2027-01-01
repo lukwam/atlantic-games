@@ -1,4 +1,5 @@
 """Unofficial client for The Atlantic's games."""
+
 __version__ = "0.4.6"
 
 from atlgames.auth import Account  # noqa: E402

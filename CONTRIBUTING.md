@@ -33,6 +33,7 @@ pre-commit hooks to run lint checks on every commit:
 
 ```bash
 ruff check
+ruff format --check
 ty check src
 pre-commit install
 ```

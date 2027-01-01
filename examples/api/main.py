@@ -7,6 +7,7 @@ By default each request is made with the Atlantic login cookies (atljwt6 and
 atljwt) sent to your API. Set ATLANTIC_COOKIES (for example "atljwt6=...") to use
 your own cookies for every request instead, and keep the API private if you do.
 """
+
 import os
 
 from atlgames import AsyncAtlanticGamesClient

@@ -5,6 +5,7 @@ receive the decoded responses. `run_sync` drives one with an `httpx.Client`,
 `run_async` with an `httpx.AsyncClient`, so both clients share every URL,
 parser and error rule.
 """
+
 import asyncio
 import datetime
 import email.utils
@@ -52,6 +53,7 @@ class Request:
     login cookie; it's only ever set for The Atlantic's GraphQL API.
     `not_found` is the message for a 404 (or GraphQL "not found").
     """
+
     url: str
     params: dict[str, Any] = field(default_factory=dict)
     kind: str = "json"
@@ -64,8 +66,9 @@ T = TypeVar("T")
 Operation = Generator[Request, Any, T]
 
 
-def graphql(query: str, variables: Mapping[str, Any] | None = None, auth: bool = False,
-            not_found: str | None = None) -> Request:
+def graphql(
+    query: str, variables: Mapping[str, Any] | None = None, auth: bool = False, not_found: str | None = None
+) -> Request:
     """Return a GraphQL GET request (The Atlantic's API accepts GET).
 
     The library is read-only: mutations are refused before any request.
@@ -75,14 +78,17 @@ def graphql(query: str, variables: Mapping[str, Any] | None = None, auth: bool =
     params = {"query": " ".join(query.split())}
     if variables:
         import json
+
         params["variables"] = json.dumps(variables, separators=(",", ":"))
-    return Request(GRAPHQL_URL, params, kind="graphql", auth=auth,
-                   headers={"x-api-key": GRAPHQL_API_KEY}, not_found=not_found)
+    return Request(
+        GRAPHQL_URL, params, kind="graphql", auth=auth, headers={"x-api-key": GRAPHQL_API_KEY}, not_found=not_found
+    )
 
 
 @dataclass
 class Settings:
     """What both clients need to send requests."""
+
     cookies: dict[str, str]
     user_agent: str
     retries: int = 3
@@ -115,7 +121,7 @@ def _retry_after(response: httpx.Response) -> float | None:
 def _delay(settings: Settings, attempt: int, response: httpx.Response | None) -> float:
     """The wait before the next attempt: the exponential backoff (capped at
     BACKOFF_CAP), or the response's Retry-After when that's longer."""
-    wait = min(settings.backoff * (2 ** attempt), BACKOFF_CAP)
+    wait = min(settings.backoff * (2**attempt), BACKOFF_CAP)
     after = _retry_after(response) if response is not None else None
     return max(wait, after or 0)
 
@@ -158,11 +164,11 @@ def _decode(request: Request, response: httpx.Response):
     if status >= 400:
         message = f"HTTP {status} for {request.url}"
         if status == 429:
-            raise AtlanticGamesRateLimitError(message, status_code=status, response=response,
-                                              retry_after=_retry_after(response))
+            raise AtlanticGamesRateLimitError(
+                message, status_code=status, response=response, retry_after=_retry_after(response)
+            )
         if status == 404:
-            raise AtlanticGamesNotFoundError(request.not_found or message, status_code=status,
-                                             response=response)
+            raise AtlanticGamesNotFoundError(request.not_found or message, status_code=status, response=response)
         if status in (401, 403):
             # CloudFront answers 403 for files that don't exist (yet).
             if request.not_found and not request.auth:
@@ -181,11 +187,20 @@ def _decode(request: Request, response: httpx.Response):
 
 # The standard GraphQL error codes (Apollo Server's); other codes are shown
 # as OTHER, since they could carry anything.
-ERROR_CODES = frozenset({
-    "BAD_REQUEST", "BAD_USER_INPUT", "FORBIDDEN", "GRAPHQL_PARSE_FAILED", "GRAPHQL_VALIDATION_FAILED",
-    "INTERNAL_SERVER_ERROR", "OPERATION_RESOLUTION_FAILURE", "PERSISTED_QUERY_NOT_FOUND",
-    "PERSISTED_QUERY_NOT_SUPPORTED", "UNAUTHENTICATED",
-})
+ERROR_CODES = frozenset(
+    {
+        "BAD_REQUEST",
+        "BAD_USER_INPUT",
+        "FORBIDDEN",
+        "GRAPHQL_PARSE_FAILED",
+        "GRAPHQL_VALIDATION_FAILED",
+        "INTERNAL_SERVER_ERROR",
+        "OPERATION_RESOLUTION_FAILURE",
+        "PERSISTED_QUERY_NOT_FOUND",
+        "PERSISTED_QUERY_NOT_SUPPORTED",
+        "UNAUTHENTICATED",
+    }
+)
 
 
 _STATUS = re.compile(r"[1-5][0-9]{2}", re.ASCII)
@@ -198,6 +213,7 @@ def _error_metadata(error: dict) -> tuple[int | None, str | None]:
     Raises AtlanticGamesParseError, naming the field but not its value, if
     the metadata isn't the shape GraphQL servers send.
     """
+
     def malformed(field: str) -> AtlanticGamesParseError:
         return AtlanticGamesParseError(f"The Atlantic's API error had a malformed {field}")
 
@@ -248,16 +264,22 @@ def _graphql_result(request: Request, body: dict, response: httpx.Response):
     # Messages are The Atlantic's own text, which can echo the request or its
     # data, so they stay in `errors` and out of the error message.
     summary = ", ".join([*sorted(codes), *(f"HTTP {s}" for s in sorted(statuses))]) or "no details"
-    if 404 in statuses or any("No " in str(e.get("message")) and "matches" in str(e.get("message"))
-                              for e in errors):
-        raise AtlanticGamesNotFoundError(request.not_found or f"The Atlantic's API found nothing ({summary})",
-                                         status_code=404, response=response)
+    if 404 in statuses or any("No " in str(e.get("message")) and "matches" in str(e.get("message")) for e in errors):
+        raise AtlanticGamesNotFoundError(
+            request.not_found or f"The Atlantic's API found nothing ({summary})", status_code=404, response=response
+        )
     if request.auth and (400 in statuses or 401 in statuses or 403 in statuses):
         raise AtlanticGamesAuthenticationError(
-            "The Atlantic rejected the request for your data; the atljwt6 cookie is "
-            f"missing or expired ({summary})", status_code=401, response=response)
-    raise AtlanticGamesGraphQLError(f"The Atlantic's API returned {len(errors)} error(s) ({summary})",
-                                    errors=errors, status_code=max(statuses, default=None), response=response)
+            f"The Atlantic rejected the request for your data; the atljwt6 cookie is missing or expired ({summary})",
+            status_code=401,
+            response=response,
+        )
+    raise AtlanticGamesGraphQLError(
+        f"The Atlantic's API returned {len(errors)} error(s) ({summary})",
+        errors=errors,
+        status_code=max(statuses, default=None),
+        response=response,
+    )
 
 
 def run_sync(client: httpx.Client, settings: Settings, operation: Operation[T]) -> T:

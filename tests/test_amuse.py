@@ -1,4 +1,5 @@
 """Amuse Labs page parsing and puzzle decoding, on captured pages."""
+
 import base64
 import json
 
@@ -12,11 +13,14 @@ from tests.support import crossword_params
 from tests.support import text
 
 
-@pytest.mark.parametrize("name,size,words", [
-    ("atlantic_20261010", (10, 10), 28),
-    ("2fbb3c8f", (5, 5), 10),  # 2018, a hex ID
-    ("inferno_20260517", (7, 25), 57),
-])
+@pytest.mark.parametrize(
+    "name,size,words",
+    [
+        ("atlantic_20261010", (10, 10), 28),
+        ("2fbb3c8f", (5, 5), 10),  # 2018, a hex ID
+        ("inferno_20260517", (7, 25), 57),
+    ],
+)
 def test_decode_rawc(name, size, words):
     params = crossword_params(name)
     data = amuse.decode_rawc(params["rawc"])
@@ -79,10 +83,13 @@ def test_passes_from_js_new_constants():
     assert passes[1] == amuse.SCRAMBLE_PASSES[1]
 
 
-@pytest.mark.parametrize("js,message", [
-    ("function other(t){return t}", "find Amuse Labs' unscramble function"),
-    ('function Vf(t){var e,i=t.split("");return i.join("")}', "read Amuse Labs' unscramble constants"),
-])
+@pytest.mark.parametrize(
+    "js,message",
+    [
+        ("function other(t){return t}", "find Amuse Labs' unscramble function"),
+        ('function Vf(t){var e,i=t.split("");return i.join("")}', "read Amuse Labs' unscramble constants"),
+    ],
+)
 def test_passes_from_js_errors(js, message):
     with pytest.raises(AtlanticGamesParseError, match=message):
         amuse.passes_from_js(js)
@@ -102,11 +109,14 @@ def test_error_page():
     assert "rawc" not in amuse.page_params(html)
 
 
-@pytest.mark.parametrize("html,message", [
-    ("<html><head><title>Oops</title></head><body></body></html>", r"no puzzle data \(Oops\)"),
-    ("<html><body>nothing</body></html>", r"no puzzle data \(no title\)"),
-    ('<html><script id="params">{not json</script></html>', "isn't valid JSON"),
-])
+@pytest.mark.parametrize(
+    "html,message",
+    [
+        ("<html><head><title>Oops</title></head><body></body></html>", r"no puzzle data \(Oops\)"),
+        ("<html><body>nothing</body></html>", r"no puzzle data \(no title\)"),
+        ('<html><script id="params">{not json</script></html>', "isn't valid JSON"),
+    ],
+)
 def test_page_params_errors(html, message):
     with pytest.raises(AtlanticGamesParseError, match=message):
         amuse.page_params(html)

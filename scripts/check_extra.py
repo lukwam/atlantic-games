@@ -6,6 +6,7 @@ come from the package's own dependencies (tzdata).
 
     python scripts/check_extra.py core|cli|mcp
 """
+
 import datetime
 import sys
 

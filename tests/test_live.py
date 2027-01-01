@@ -3,6 +3,7 @@
 Deselected by default; run with `pytest -m live`. Each test makes one or two
 requests, to notice when a service changes how it answers.
 """
+
 import pytest
 
 from atlgames import AtlanticGamesAuthenticationError

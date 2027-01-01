@@ -10,6 +10,7 @@ Runs locally over stdio. Cookies come from ATLANTIC_COOKIES or your atlg profile
 Every tool is read-only: the server only reads puzzles and saved games, and
 never saves game state.
 """
+
 import datetime
 import functools
 import logging
@@ -42,8 +43,9 @@ try:
     from mcp.server.mcpserver.exceptions import ToolError
     from mcp_types import ToolAnnotations
 except ImportError as err:  # pragma: no cover
-    raise ImportError('atlg-mcp needs the mcp extra. Install it with: pip install "atlantic-games[mcp]"',
-                      name=err.name) from err
+    raise ImportError(
+        'atlg-mcp needs the mcp extra. Install it with: pip install "atlantic-games[mcp]"', name=err.name
+    ) from err
 
 INSTRUCTIONS = """\
 Tools for The Atlantic's games: Bracket City, the Atlantic Crossword, Caleb's
@@ -66,8 +68,10 @@ Atlantic login cookie, atljwt6. If a tool says cookies are missing or expired,
 tell the user to run `atlg auth login` or set ATLANTIC_COOKIES.
 """
 
-COOKIE_HELP = ("They can run `atlg auth login` (with atljwt6 from a logged-in theatlantic.com session) "
-               "or set ATLANTIC_COOKIES in the MCP server's environment.")
+COOKIE_HELP = (
+    "They can run `atlg auth login` (with atljwt6 from a logged-in theatlantic.com session) "
+    "or set ATLANTIC_COOKIES in the MCP server's environment."
+)
 Series = Literal["daily", "inferno"]
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 # Destructive: with overwrite, it replaces an existing file.
@@ -137,6 +141,7 @@ def window(date_start: str | None, date_end: str | None, days: int | None = 30) 
 
 def atlantic_errors(fn):
     """Turn Atlantic Games errors into tool errors with messages an agent can act on."""
+
     @functools.wraps(fn)
     async def wrapper(*args, **kwargs):
         try:
@@ -144,8 +149,10 @@ def atlantic_errors(fn):
         except ToolError:
             raise
         except AtlanticGamesAuthenticationError:
-            raise ToolError("The Atlantic rejected the request: this needs the user's Atlantic login cookie, "
-                            "which is missing or has expired (it lasts 30 days). " + COOKIE_HELP) from None
+            raise ToolError(
+                "The Atlantic rejected the request: this needs the user's Atlantic login cookie, "
+                "which is missing or has expired (it lasts 30 days). " + COOKIE_HELP
+            ) from None
         except AtlanticGamesNotFoundError as err:
             raise ToolError(f"Not found: {err}") from None
         except AtlanticGamesRateLimitError as err:
@@ -153,8 +160,9 @@ def atlantic_errors(fn):
             raise ToolError("The Atlantic is rate limiting requests." + wait) from None
         except AtlanticGamesParseError as err:
             # The message names fields, never the response's values.
-            raise ToolError("The response wasn't in the expected format; The Atlantic or Amuse Labs may have "
-                            f"changed it. {err}") from None
+            raise ToolError(
+                f"The response wasn't in the expected format; The Atlantic or Amuse Labs may have changed it. {err}"
+            ) from None
         except AtlanticGamesGraphQLError as err:
             raise ToolError(f"The Atlantic's API returned an error: {err}") from None
         except AtlanticGamesHTTPError as err:
@@ -162,12 +170,14 @@ def atlantic_errors(fn):
         except ValueError as err:
             # Cookie and argument errors; their messages never include cookie values.
             raise ToolError(str(err)) from None
+
     return wrapper
 
 
 def tool(annotations=READ_ONLY):
     def decorator(fn):
         return server.tool(annotations=annotations)(atlantic_errors(fn))
+
     return decorator
 
 
@@ -231,8 +241,12 @@ async def check_bracket_city_answer(clue: int | str, guess: str, date: str | Non
     async with client() as atl:
         puzzle = await atl.bracket_city(optional_day(date))
     c = puzzle.clues()[clue_number(puzzle, clue) - 1]
-    result: dict[str, Any] = {"date": puzzle.puzzleDate, "number": c.index + 1, "clue": c.text,
-                              "correct": same_answer(guess, c.answer)}
+    result: dict[str, Any] = {
+        "date": puzzle.puzzleDate,
+        "number": c.index + 1,
+        "clue": c.text,
+        "correct": same_answer(guess, c.answer),
+    }
     if result["correct"]:
         result["answer"] = c.answer
     return result
@@ -246,8 +260,13 @@ async def bracket_city_peek(clue: int | str, date: str | None = None, full: bool
     async with client() as atl:
         puzzle = await atl.bracket_city(optional_day(date))
     c = puzzle.clues()[clue_number(puzzle, clue) - 1]
-    result = {"date": puzzle.puzzleDate, "number": c.index + 1, "clue": c.text, "first_letter": c.answer[:1],
-              "length": len(c.answer)}
+    result = {
+        "date": puzzle.puzzleDate,
+        "number": c.index + 1,
+        "clue": c.text,
+        "first_letter": c.answer[:1],
+        "length": len(c.answer),
+    }
     if full:
         result["answer"] = c.answer
     return result
@@ -299,8 +318,12 @@ async def check_crossword_answer(
     found = next((e for e in puzzle.entries() if e.id.lower() == wanted), None)
     if found is None:
         raise ToolError(f"No entry {entry!r} in crossword {puzzle.id}; use an id such as 1-Across")
-    result: dict[str, Any] = {"id": puzzle.id, "entry": found.id, "clue": strip_html(found.clue),
-                              "correct": letters(guess) == letters(found.answer)}
+    result: dict[str, Any] = {
+        "id": puzzle.id,
+        "entry": found.id,
+        "clue": strip_html(found.clue),
+        "correct": letters(guess) == letters(found.answer),
+    }
     if len(letters(guess)) != len(found.cells) and not result["correct"]:
         result["note"] = f"The answer has {len(found.cells)} squares"
     if result["correct"] or reveal:
@@ -317,8 +340,9 @@ async def crossword_archive(
 ) -> list[dict[str, Any]]:
     """List a series' crosswords, newest first, with their puzzle IDs, dates, titles, authors and sizes."""
     async with client() as atl:
-        listings = await atl.crosswords(series, optional_day(date_start), optional_day(date_end),
-                                        limit=max(1, min(limit, 500)))
+        listings = await atl.crosswords(
+            series, optional_day(date_start), optional_day(date_end), limit=max(1, min(limit, 500))
+        )
     return [views.crossword_listing_row(p) for p in listings]
 
 
@@ -366,8 +390,11 @@ async def rabbithole(
         answered = len(saved.data.questionResults)
     data = views.rabbithole_view(puzzle, include_answers, answered, include_hints, include_choices)
     if use_saved_progress:
-        data["saved_game"] = saved and {"progress": saved.progress.value, "score": saved.data.score,
-                                        "results": saved.data.questionResults}
+        data["saved_game"] = saved and {
+            "progress": saved.progress.value,
+            "score": saved.data.score,
+            "results": saved.data.questionResults,
+        }
     return data
 
 
@@ -510,8 +537,11 @@ async def bracket_city_stats(date_start: str | None = None, date_end: str | None
     first, last = window(date_start, date_end, days=None)
     async with client() as atl:
         played = await atl.bracket_city_games(first, last)
-    return {"date_start": first, "date_end": last,
-            **views.stats_view(game_stats.bracket_city_stats(played, today=today()))}
+    return {
+        "date_start": first,
+        "date_end": last,
+        **views.stats_view(game_stats.bracket_city_stats(played, today=today())),
+    }
 
 
 @tool()
@@ -571,8 +601,14 @@ async def export_crossword(
     except FileExistsError:
         # Checked again here: the file may have been created while the puzzle was fetched.
         raise ToolError(f"{target} already exists; set overwrite to replace it") from None
-    return {"path": str(target.resolve()), "format": fmt, "bytes": len(data), "id": puzzle.id,
-            "date": puzzle.date, "notes": formats.fidelity(puzzle, fmt)}
+    return {
+        "path": str(target.resolve()),
+        "format": fmt,
+        "bytes": len(data),
+        "id": puzzle.id,
+        "date": puzzle.date,
+        "notes": formats.fidelity(puzzle, fmt),
+    }
 
 
 def main() -> None:

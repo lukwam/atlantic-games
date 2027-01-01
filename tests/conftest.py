@@ -1,4 +1,5 @@
 """Fixtures for tests that run against both clients over mocked HTTP."""
+
 import pytest
 import respx
 

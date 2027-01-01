@@ -11,6 +11,7 @@ The puzzle's `puzzleSolution` is an editorial caption and differs from the
 resolved text in about 1 in 30 puzzles (spacing, wording, typos), so use
 `BracketCityPuzzle.solved_text` for what the game actually shows.
 """
+
 from dataclasses import dataclass
 from typing import Iterable
 from typing import Mapping
@@ -116,9 +117,15 @@ class Tree:
             answers[node.index] = _lookup(solutions, text)
             raws[node.index] = raw(node)
         self.clues: tuple[Clue, ...] = tuple(
-            Clue(index=n.index, text=texts[n.index], answer=answers[n.index], raw=raws[n.index],
-                 depth=n.depth, parent=n.parent,
-                 children=tuple(p for p in n.parts if not isinstance(p, str)))
+            Clue(
+                index=n.index,
+                text=texts[n.index],
+                answer=answers[n.index],
+                raw=raws[n.index],
+                depth=n.depth,
+                parent=n.parent,
+                children=tuple(p for p in n.parts if not isinstance(p, str)),
+            )
             for n in nodes
         )
         self._nodes = nodes
@@ -158,8 +165,7 @@ class Tree:
         """Return the unsolved clues that can be solved now: every clue inside
         them is solved."""
         done = self._indexes(solved)
-        return [clue for clue in self.clues
-                if clue.index not in done and all(c in done for c in clue.children)]
+        return [clue for clue in self.clues if clue.index not in done and all(c in done for c in clue.children)]
 
     def steps(self) -> list[Clue]:
         """Return the clues in an order that solves the puzzle: innermost

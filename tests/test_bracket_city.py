@@ -1,4 +1,5 @@
 """Bracket City structure, checked on real puzzles."""
+
 import pytest
 
 from atlgames import AtlanticGamesParseError
@@ -10,9 +11,27 @@ from tests.support import bracket_city_puzzles
 PUZZLES = bracket_city_puzzles()
 #: Puzzles whose puzzleSolution caption differs from the text the game ends on.
 CAPTION_MISMATCHES = {
-    "2025-01-13", "2025-02-07", "2025-02-08", "2025-02-15", "2025-02-25", "2025-02-27", "2025-02-28",
-    "2025-03-08", "2025-03-19", "2025-03-22", "2025-03-26", "2025-04-04", "2025-04-06", "2025-05-18",
-    "2025-07-01", "2025-07-23", "2025-11-27", "2025-12-14", "2025-12-29", "2026-01-04", "2026-03-21",
+    "2025-01-13",
+    "2025-02-07",
+    "2025-02-08",
+    "2025-02-15",
+    "2025-02-25",
+    "2025-02-27",
+    "2025-02-28",
+    "2025-03-08",
+    "2025-03-19",
+    "2025-03-22",
+    "2025-03-26",
+    "2025-04-04",
+    "2025-04-06",
+    "2025-05-18",
+    "2025-07-01",
+    "2025-07-23",
+    "2025-11-27",
+    "2025-12-14",
+    "2025-12-29",
+    "2026-01-04",
+    "2026-03-21",
     "2026-06-30",
 }
 
@@ -119,12 +138,15 @@ def test_answers_found_ignoring_case_and_spaces():
     assert tree.solved_text == "large!"
 
 
-@pytest.mark.parametrize("initial,message", [
-    ("a [b", r"unmatched \["),
-    ("a ]b", r"unmatched \]"),
-    ("[a [b]", r"unmatched \["),
-    ("[a] b]", r"unmatched \]"),
-])
+@pytest.mark.parametrize(
+    "initial,message",
+    [
+        ("a [b", r"unmatched \["),
+        ("a ]b", r"unmatched \]"),
+        ("[a [b]", r"unmatched \["),
+        ("[a] b]", r"unmatched \]"),
+    ],
+)
 def test_unmatched_brackets(initial, message):
     with pytest.raises(AtlanticGamesParseError, match=message):
         Tree(initial, {"a": "x", "b": "y"})

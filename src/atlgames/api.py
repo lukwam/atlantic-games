@@ -20,6 +20,7 @@ dependency with a shared client::
     client = AsyncAtlanticGamesClient(cookies=...)
     app.dependency_overrides[get_client] = lambda: client
 """
+
 import datetime
 import enum
 import math
@@ -39,9 +40,7 @@ try:
     from fastapi.responses import JSONResponse
     from fastapi.responses import Response
 except ImportError as err:  # pragma: no cover
-    raise ImportError(
-        'atlgames.api requires FastAPI. Install it with: pip install "atlantic-games[api]"'
-    ) from err
+    raise ImportError('atlgames.api requires FastAPI. Install it with: pip install "atlantic-games[api]"') from err
 
 import httpx
 
@@ -92,6 +91,7 @@ router = APIRouter()
 
 class Series(str, enum.Enum):
     """Crossword series."""
+
     daily = "daily"
     inferno = "inferno"
 
@@ -120,8 +120,7 @@ async def atlantic_not_found_handler(request: Request, exc: AtlanticGamesNotFoun
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 
-async def atlantic_authentication_handler(request: Request,
-                                          exc: AtlanticGamesAuthenticationError) -> JSONResponse:
+async def atlantic_authentication_handler(request: Request, exc: AtlanticGamesAuthenticationError) -> JSONResponse:
     """Return 401 when the request needs a login cookie that's missing or expired."""
     return JSONResponse(status_code=401, content={"detail": str(exc)})
 
@@ -427,6 +426,7 @@ async def get_crossword_play(
 
 class ExportFormat(str, enum.Enum):
     """Crossword file format."""
+
     puz = "puz"
     ipuz = "ipuz"
     xml = "xml"
@@ -444,8 +444,11 @@ def _download(puzzle: CrosswordPuzzle, file_format: ExportFormat) -> Response:
     except AtlanticGamesExportError as err:
         raise HTTPException(status_code=422, detail={"format": err.format, "reasons": err.reasons}) from None
     filename = f"atlantic-{puzzle.id}.{file_format.value}"
-    return Response(content, media_type=formats.MEDIA_TYPES[file_format.value],
-                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+    return Response(
+        content,
+        media_type=formats.MEDIA_TYPES[file_format.value],
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 # Registered before /crosswords/{series}/{date}/download, which has the same shape.

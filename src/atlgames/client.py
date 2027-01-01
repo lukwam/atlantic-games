@@ -4,6 +4,7 @@
 asyncio twin: same methods, same arguments, same results, but awaited. Both
 run the operations defined once in `_Operations`.
 """
+
 import datetime
 import re
 from typing import Any
@@ -62,8 +63,10 @@ _RABBITHOLE_FIELDS = """
   questions { id questionText canonicalAnswer validAnswers targetAccuracy hintText choices }
 """
 _STATE_FIELDS = "gameKey gameSlug gameDate gameId progress gameState updatedAt createdAt userUUID"
-_GAME_FIELDS = ("name slug description shortDescription url iconUrl hasArchive author "
-                "isFeaturedGame archiveDescription lightModeColor darkModeColor ribbonText")
+_GAME_FIELDS = (
+    "name slug description shortDescription url iconUrl hasArchive author "
+    "isFeaturedGame archiveDescription lightModeColor darkModeColor ribbonText"
+)
 
 
 def _date(value: str | datetime.date) -> datetime.date:
@@ -110,8 +113,7 @@ def _field(data: Any, *path: str, kind: type = dict) -> Any:
 class _Operations:
     """Every request the clients make, as generators (see transport.py)."""
 
-    def __init__(self, cookies: Cookies = None, user_agent: str = USER_AGENT,
-                 retries: int = 3, backoff: float = 0.5):
+    def __init__(self, cookies: Cookies = None, user_agent: str = USER_AGENT, retries: int = 3, backoff: float = 0.5):
         self._settings = Settings(parse_cookies(cookies), user_agent, retries, backoff)
         self._load_token: str | None = None
         self._passes = amuse.SCRAMBLE_PASSES
@@ -127,7 +129,8 @@ class _Operations:
         account = self.account
         if account is None:
             raise AtlanticGamesAuthenticationError(
-                "This needs you to be logged in: pass cookies with atljwt6 from theatlantic.com")
+                "This needs you to be logged in: pass cookies with atljwt6 from theatlantic.com"
+            )
         return account
 
     # Bracket City
@@ -142,16 +145,18 @@ class _Operations:
         if date is None:
             dates = yield from self._op_bracket_city_dates()
             date = dates[-1]
-        data = yield Request(f"{BRACKET_CITY_URL}/{_date(date).isoformat()}.json",
-                             not_found=f"No Bracket City puzzle for {date}")
+        data = yield Request(
+            f"{BRACKET_CITY_URL}/{_date(date).isoformat()}.json", not_found=f"No Bracket City puzzle for {date}"
+        )
         return parse(BracketCityPuzzle, data)
 
     def _op_bracket_city_game(self, date: str | datetime.date) -> Operation[BracketCityGame | None]:
         states = yield from self._op_game_states([("bracket-city", _date(date).isoformat(), "v1")])
         return states[0] if states and isinstance(states[0], BracketCityGame) else None
 
-    def _op_bracket_city_games(self, date_start: str | datetime.date | None = None,
-                               date_end: str | datetime.date | None = None) -> Operation[list[BracketCityGame]]:
+    def _op_bracket_city_games(
+        self, date_start: str | datetime.date | None = None, date_end: str | datetime.date | None = None
+    ) -> Operation[list[BracketCityGame]]:
         start = _date(date_start).isoformat() if date_start else None
         end = _date(date_end).isoformat() if date_end else None
         dates = yield from self._op_bracket_city_dates()
@@ -163,15 +168,17 @@ class _Operations:
 
     def _token(self) -> Operation[str]:
         if self._load_token is None:
-            html = yield Request(f"{amuse.AMUSE_URL}/date-picker", {"set": CrosswordSeries.daily.value},
-                                 kind="text")
+            html = yield Request(f"{amuse.AMUSE_URL}/date-picker", {"set": CrosswordSeries.daily.value}, kind="text")
             self._load_token = amuse.load_token(html)
         return self._load_token
 
-    def _op_crosswords(self, series: CrosswordSeries | str = CrosswordSeries.daily,
-                       date_start: str | datetime.date | None = None,
-                       date_end: str | datetime.date | None = None,
-                       limit: int | None = None) -> Operation[list[CrosswordListing]]:
+    def _op_crosswords(
+        self,
+        series: CrosswordSeries | str = CrosswordSeries.daily,
+        date_start: str | datetime.date | None = None,
+        date_end: str | datetime.date | None = None,
+        limit: int | None = None,
+    ) -> Operation[list[CrosswordListing]]:
         series = CrosswordSeries.coerce(series)
         if limit is not None and limit < 1:
             raise ValueError("limit must be at least 1")
@@ -183,8 +190,10 @@ class _Operations:
         refreshed = False
         while True:
             page_size = CROSSWORD_PAGE if limit is None else min(CROSSWORD_PAGE, limit - len(found) + 20)
-            body = yield Request(f"{amuse.AMUSE_URL}/api/v1/puzzles", {
-                "loadToken": token, "series": series.value, "limit": page_size, "offset": offset})
+            body = yield Request(
+                f"{amuse.AMUSE_URL}/api/v1/puzzles",
+                {"loadToken": token, "series": series.value, "limit": page_size, "offset": offset},
+            )
             if not isinstance(body, dict):
                 raise AtlanticGamesParseError("Amuse Labs' puzzle list wasn't a JSON object")
             if body.get("status") not in (0, None):
@@ -210,8 +219,12 @@ class _Operations:
             if not body.get("hasMore") or not items or reached_start or (limit and len(found) >= limit):
                 return found[:limit] if limit else found
 
-    def _op_crossword(self, date: str | datetime.date | None = None, puzzle_id: str | None = None,
-                      series: CrosswordSeries | str = CrosswordSeries.daily) -> Operation[CrosswordPuzzle]:
+    def _op_crossword(
+        self,
+        date: str | datetime.date | None = None,
+        puzzle_id: str | None = None,
+        series: CrosswordSeries | str = CrosswordSeries.daily,
+    ) -> Operation[CrosswordPuzzle]:
         series = CrosswordSeries.coerce(series)
         if puzzle_id is None:
             puzzle_id = yield from self._crossword_id(series, date)
@@ -231,8 +244,12 @@ class _Operations:
             "query($series:String!,$from:DateTime!,$to:DateTime!){amuseLabsPuzzles("
             "series:$series,from:$from,to:$to){puzzleId title author puzzleType gridWidth gridHeight "
             "publicationDateTime}}",
-            {"series": series.value, "from": _eastern_midnight(day),
-             "to": _eastern_midnight(day + datetime.timedelta(days=1))})
+            {
+                "series": series.value,
+                "from": _eastern_midnight(day),
+                "to": _eastern_midnight(day + datetime.timedelta(days=1)),
+            },
+        )
         listings = parse_list(CrosswordListing, data.get("amuseLabsPuzzles") or [])
         matching = [item for item in listings if item.date == day.isoformat()]
         if not matching:
@@ -256,12 +273,14 @@ class _Operations:
         self._passes = amuse.passes_from_js(js)
         return amuse.decode_rawc(params["rawc"], self._passes)
 
-    def _op_crossword_play(self, puzzle_id: str,
-                           series: CrosswordSeries | str = CrosswordSeries.daily) -> Operation[CrosswordPlay]:
+    def _op_crossword_play(
+        self, puzzle_id: str, series: CrosswordSeries | str = CrosswordSeries.daily
+    ) -> Operation[CrosswordPlay]:
         account = self._require_account()
         series = CrosswordSeries.coerce(series)
-        html = yield Request(f"{amuse.AMUSE_URL}/crossword",
-                             {"id": puzzle_id, "set": series.value, "uid": account.uuid}, kind="text")
+        html = yield Request(
+            f"{amuse.AMUSE_URL}/crossword", {"id": puzzle_id, "set": series.value, "uid": account.uuid}, kind="text"
+        )
         params = yield from self._crossword_params(html, puzzle_id)
         play = amuse.decode_field(params, "rawp") or {}
         if not isinstance(play, dict):
@@ -277,18 +296,23 @@ class _Operations:
             if not results:
                 raise AtlanticGamesNotFoundError("No Rabbithole puzzles")
             return results[0]
-        data = yield graphql("query($id:ID!){rabbitholePuzzle(id:$id){%s}}" % _RABBITHOLE_FIELDS,
-                             {"id": str(puzzle_id)}, not_found=f"No Rabbithole puzzle {puzzle_id}")
+        data = yield graphql(
+            "query($id:ID!){rabbitholePuzzle(id:$id){%s}}" % _RABBITHOLE_FIELDS,
+            {"id": str(puzzle_id)},
+            not_found=f"No Rabbithole puzzle {puzzle_id}",
+        )
         return parse(RabbitholePuzzle, _field(data, "rabbitholePuzzle", kind=object))
 
-    def _op_rabbithole_puzzles(self, date_start: str | None = None,
-                               date_end: str | None = None) -> Operation[list[RabbitholePuzzle]]:
+    def _op_rabbithole_puzzles(
+        self, date_start: str | None = None, date_end: str | None = None
+    ) -> Operation[list[RabbitholePuzzle]]:
         puzzles, page = [], 1
         while True:
             data = yield graphql(
                 "query($page:Int,$start:String,$end:String){rabbitholePuzzles(page:$page,pageSize:100,"
                 "startDate:$start,endDate:$end){count next results{%s}}}" % _RABBITHOLE_FIELDS,
-                {"page": page, "start": date_start, "end": date_end})
+                {"page": page, "start": date_start, "end": date_end},
+            )
             result = _field(data, "rabbitholePuzzles")
             results = parse_list(RabbitholePuzzle, _field(result, "results", kind=object))
             puzzles.extend(results)
@@ -304,8 +328,9 @@ class _Operations:
         states = yield from self._op_game_states([("rabbithole", puzzle.date, puzzle.id)])
         return states[0] if states and isinstance(states[0], RabbitholeGame) else None
 
-    def _op_rabbithole_games(self, date_start: str | None = None,
-                             date_end: str | None = None) -> Operation[list[RabbitholeGame]]:
+    def _op_rabbithole_games(
+        self, date_start: str | None = None, date_end: str | None = None
+    ) -> Operation[list[RabbitholeGame]]:
         puzzles = yield from self._op_rabbithole_puzzles(date_start, date_end)
         states = yield from self._op_game_states([("rabbithole", p.date, p.id) for p in puzzles if p.date])
         return [s for s in states if isinstance(s, RabbitholeGame)]
@@ -317,11 +342,12 @@ class _Operations:
         while True:
             # The river 404s on a null `after` and 400s above about 40 per page.
             data = yield graphql(
-                "query%s{collection(slug:\"atlantic-trivia\",type:\"category\"){"
+                'query%s{collection(slug:"atlantic-trivia",type:"category"){'
                 "river(first:%d%s){pageInfo{hasNextPage endCursor} "
                 "edges{node{... on Article{id title url datePublished}}}}}}"
                 % ("($after:String)" if after else "", TRIVIA_PAGE, ",after:$after" if after else ""),
-                {"after": after} if after else None)
+                {"after": after} if after else None,
+            )
             river = _field(data, "collection", "river")
             edges = _field(river, "edges", kind=list)
             if not all(isinstance(edge, dict) for edge in edges):
@@ -341,15 +367,21 @@ class _Operations:
             "query($id:ID!){article(id:$id){id title url datePublished content{__typename "
             "... on ArticleInlineTrivia{questions{id questionText canonicalAnswer validAnswers hintText "
             "subtext topicText targetAccuracy relatedArticle{id url title}}}}}}",
-            {"id": article_id}, not_found=f"No article {article_id}")
+            {"id": article_id},
+            not_found=f"No article {article_id}",
+        )
         if not data.get("article"):
             raise AtlanticGamesNotFoundError(f"No article {article_id}")
         node = _field(data, "article")
         blocks = node.get("content") or []
         if not isinstance(blocks, list) or not all(isinstance(block, dict) for block in blocks):
             raise AtlanticGamesParseError("The response's article.content wasn't a list of blocks")
-        questions = [q for block in blocks
-                     if block.get("__typename") == "ArticleInlineTrivia" for q in block.get("questions") or []]
+        questions = [
+            q
+            for block in blocks
+            if block.get("__typename") == "ArticleInlineTrivia"
+            for q in block.get("questions") or []
+        ]
         node = {k: v for k, v in node.items() if k != "content"}
         return parse(TriviaArticle, node, questions=questions)
 
@@ -359,8 +391,10 @@ class _Operations:
         if self._stacks is None:
             html = yield Request(stacks_game.STACKS_URL, {"view": "tnf"}, kind="text")
             js = yield Request(stacks_game.page_script_url(html), kind="text")
-            self._stacks = [parse(StacksPuzzle, puzzle, date=stacks_game.date_of(i))
-                            for i, puzzle in enumerate(stacks_game.puzzles_from_script(js))]
+            self._stacks = [
+                parse(StacksPuzzle, puzzle, date=stacks_game.date_of(i))
+                for i, puzzle in enumerate(stacks_game.puzzles_from_script(js))
+            ]
         return list(self._stacks)
 
     def _op_stacks(self, date: str | datetime.date) -> Operation[StacksPuzzle]:
@@ -377,8 +411,9 @@ class _Operations:
         return parse_list(Game, _field(data, "gamesHub", kind=object))
 
     def _op_game(self, slug: str) -> Operation[Game]:
-        data = yield graphql("query($slug:String!){game(slug:$slug){%s}}" % _GAME_FIELDS,
-                             {"slug": slug}, not_found=f"No game {slug}")
+        data = yield graphql(
+            "query($slug:String!){game(slug:$slug){%s}}" % _GAME_FIELDS, {"slug": slug}, not_found=f"No game {slug}"
+        )
         return parse(Game, _field(data, "game", kind=object))
 
     # Saved games
@@ -392,13 +427,15 @@ class _Operations:
         keys = list(dict.fromkeys((s, d, str(i)) for s, d, i in keys))
         states: list[GameState] = []
         for start in range(0, len(keys), STATE_BATCH):
-            items = [{"gameSlug": s, "gameDate": d, "gameId": i} for s, d, i in keys[start:start + STATE_BATCH]]
+            items = [{"gameSlug": s, "gameDate": d, "gameId": i} for s, d, i in keys[start : start + STATE_BATCH]]
             pending = items
             for _ in range(3):
                 data = yield graphql(
                     "query($items:[BatchGetGameStateItem!]!){batchGameStates(items:$items){"
                     "items{%s} unprocessedKeys{gameSlug gameDate gameId}}}" % _STATE_FIELDS,
-                    {"items": pending}, auth=True)
+                    {"items": pending},
+                    auth=True,
+                )
                 result = _field(data, "batchGameStates")
                 fetched = _now()
                 for item in _field(result, "items", kind=list):
@@ -410,7 +447,8 @@ class _Operations:
             else:
                 # Dropping them would look like games you never played.
                 raise AtlanticGamesHTTPError(
-                    f"The Atlantic didn't return {len(pending)} saved games after 3 tries; try again later")
+                    f"The Atlantic didn't return {len(pending)} saved games after 3 tries; try again later"
+                )
         return sorted(states, key=lambda s: (s.gameDate, s.gameSlug, s.gameId))
 
 
@@ -428,9 +466,15 @@ class AtlanticGamesClient(_Operations):
     it's used as is and not closed by `close()`.
     """
 
-    def __init__(self, cookies: Cookies = None, http_client: httpx.Client | None = None,
-                 timeout: float = 30, user_agent: str = USER_AGENT, retries: int = 3,
-                 backoff: float = 0.5):
+    def __init__(
+        self,
+        cookies: Cookies = None,
+        http_client: httpx.Client | None = None,
+        timeout: float = 30,
+        user_agent: str = USER_AGENT,
+        retries: int = 3,
+        backoff: float = 0.5,
+    ):
         super().__init__(cookies, user_agent, retries, backoff)
         self._owns_http = http_client is None
         self._http = http_client or httpx.Client(timeout=timeout, follow_redirects=True)
@@ -465,17 +509,21 @@ class AtlanticGamesClient(_Operations):
         """
         return run_sync(self._http, self._settings, self._op_bracket_city_game(date))
 
-    def bracket_city_games(self, date_start: str | datetime.date | None = None,
-                           date_end: str | datetime.date | None = None) -> list[BracketCityGame]:
+    def bracket_city_games(
+        self, date_start: str | datetime.date | None = None, date_end: str | datetime.date | None = None
+    ) -> list[BracketCityGame]:
         """Return your saved Bracket City games between two dates (default:
         the whole archive), oldest first. Needs cookies. Makes one request
         per 25 dates, plus one for the list of dates."""
         return run_sync(self._http, self._settings, self._op_bracket_city_games(date_start, date_end))
 
-    def crosswords(self, series: CrosswordSeries | str = CrosswordSeries.daily,
-                   date_start: str | datetime.date | None = None,
-                   date_end: str | datetime.date | None = None,
-                   limit: int | None = None) -> list[CrosswordListing]:
+    def crosswords(
+        self,
+        series: CrosswordSeries | str = CrosswordSeries.daily,
+        date_start: str | datetime.date | None = None,
+        date_end: str | datetime.date | None = None,
+        limit: int | None = None,
+    ) -> list[CrosswordListing]:
         """Return a series' crosswords, newest first.
 
         `series` is daily (the Crossword, from 2018) or inferno (Caleb's
@@ -485,8 +533,12 @@ class AtlanticGamesClient(_Operations):
         """
         return run_sync(self._http, self._settings, self._op_crosswords(series, date_start, date_end, limit))
 
-    def crossword(self, date: str | datetime.date | None = None, puzzle_id: str | None = None,
-                  series: CrosswordSeries | str = CrosswordSeries.daily) -> CrosswordPuzzle:
+    def crossword(
+        self,
+        date: str | datetime.date | None = None,
+        puzzle_id: str | None = None,
+        series: CrosswordSeries | str = CrosswordSeries.daily,
+    ) -> CrosswordPuzzle:
         """Return a crossword with its solution.
 
         Give a `puzzle_id` (from crosswords()), a `date`, or neither for the
@@ -494,8 +546,7 @@ class AtlanticGamesClient(_Operations):
         """
         return run_sync(self._http, self._settings, self._op_crossword(date, puzzle_id, series))
 
-    def crossword_play(self, puzzle_id: str,
-                       series: CrosswordSeries | str = CrosswordSeries.daily) -> CrosswordPlay:
+    def crossword_play(self, puzzle_id: str, series: CrosswordSeries | str = CrosswordSeries.daily) -> CrosswordPlay:
         """Return your saved play of a crossword. Needs cookies.
 
         Amuse Labs keeps crossword progress itself, keyed by your Atlantic
@@ -508,8 +559,7 @@ class AtlanticGamesClient(_Operations):
         published on weekdays, from 2026-08-12; IDs aren't in date order."""
         return run_sync(self._http, self._settings, self._op_rabbithole(puzzle_id))
 
-    def rabbithole_puzzles(self, date_start: str | None = None,
-                           date_end: str | None = None) -> list[RabbitholePuzzle]:
+    def rabbithole_puzzles(self, date_start: str | None = None, date_end: str | None = None) -> list[RabbitholePuzzle]:
         """Return every Rabbithole puzzle between two dates (default: all),
         newest first, with their questions and answers."""
         return run_sync(self._http, self._settings, self._op_rabbithole_puzzles(date_start, date_end))
@@ -519,8 +569,7 @@ class AtlanticGamesClient(_Operations):
         cookies. Fetches the puzzle first if you give only its ID."""
         return run_sync(self._http, self._settings, self._op_rabbithole_game(puzzle))
 
-    def rabbithole_games(self, date_start: str | None = None,
-                         date_end: str | None = None) -> list[RabbitholeGame]:
+    def rabbithole_games(self, date_start: str | None = None, date_end: str | None = None) -> list[RabbitholeGame]:
         """Return your saved Rabbithole games between two dates (default:
         all), oldest first. Needs cookies."""
         return run_sync(self._http, self._settings, self._op_rabbithole_games(date_start, date_end))
@@ -578,9 +627,15 @@ class AsyncAtlanticGamesClient(_Operations):
             puzzle = await client.bracket_city("2026-10-11")
     """
 
-    def __init__(self, cookies: Cookies = None, http_client: httpx.AsyncClient | None = None,
-                 timeout: float = 30, user_agent: str = USER_AGENT, retries: int = 3,
-                 backoff: float = 0.5):
+    def __init__(
+        self,
+        cookies: Cookies = None,
+        http_client: httpx.AsyncClient | None = None,
+        timeout: float = 30,
+        user_agent: str = USER_AGENT,
+        retries: int = 3,
+        backoff: float = 0.5,
+    ):
         super().__init__(cookies, user_agent, retries, backoff)
         self._owns_http = http_client is None
         self._http = http_client or httpx.AsyncClient(timeout=timeout, follow_redirects=True)
@@ -615,17 +670,21 @@ class AsyncAtlanticGamesClient(_Operations):
         """
         return await run_async(self._http, self._settings, self._op_bracket_city_game(date))
 
-    async def bracket_city_games(self, date_start: str | datetime.date | None = None,
-                                 date_end: str | datetime.date | None = None) -> list[BracketCityGame]:
+    async def bracket_city_games(
+        self, date_start: str | datetime.date | None = None, date_end: str | datetime.date | None = None
+    ) -> list[BracketCityGame]:
         """Return your saved Bracket City games between two dates (default:
         the whole archive), oldest first. Needs cookies. Makes one request
         per 25 dates, plus one for the list of dates."""
         return await run_async(self._http, self._settings, self._op_bracket_city_games(date_start, date_end))
 
-    async def crosswords(self, series: CrosswordSeries | str = CrosswordSeries.daily,
-                         date_start: str | datetime.date | None = None,
-                         date_end: str | datetime.date | None = None,
-                         limit: int | None = None) -> list[CrosswordListing]:
+    async def crosswords(
+        self,
+        series: CrosswordSeries | str = CrosswordSeries.daily,
+        date_start: str | datetime.date | None = None,
+        date_end: str | datetime.date | None = None,
+        limit: int | None = None,
+    ) -> list[CrosswordListing]:
         """Return a series' crosswords, newest first.
 
         `series` is daily (the Crossword, from 2018) or inferno (Caleb's
@@ -635,8 +694,12 @@ class AsyncAtlanticGamesClient(_Operations):
         """
         return await run_async(self._http, self._settings, self._op_crosswords(series, date_start, date_end, limit))
 
-    async def crossword(self, date: str | datetime.date | None = None, puzzle_id: str | None = None,
-                        series: CrosswordSeries | str = CrosswordSeries.daily) -> CrosswordPuzzle:
+    async def crossword(
+        self,
+        date: str | datetime.date | None = None,
+        puzzle_id: str | None = None,
+        series: CrosswordSeries | str = CrosswordSeries.daily,
+    ) -> CrosswordPuzzle:
         """Return a crossword with its solution.
 
         Give a `puzzle_id` (from crosswords()), a `date`, or neither for the
@@ -644,8 +707,9 @@ class AsyncAtlanticGamesClient(_Operations):
         """
         return await run_async(self._http, self._settings, self._op_crossword(date, puzzle_id, series))
 
-    async def crossword_play(self, puzzle_id: str,
-                             series: CrosswordSeries | str = CrosswordSeries.daily) -> CrosswordPlay:
+    async def crossword_play(
+        self, puzzle_id: str, series: CrosswordSeries | str = CrosswordSeries.daily
+    ) -> CrosswordPlay:
         """Return your saved play of a crossword. Needs cookies.
 
         Amuse Labs keeps crossword progress itself, keyed by your Atlantic
@@ -658,8 +722,9 @@ class AsyncAtlanticGamesClient(_Operations):
         published on weekdays, from 2026-08-12; IDs aren't in date order."""
         return await run_async(self._http, self._settings, self._op_rabbithole(puzzle_id))
 
-    async def rabbithole_puzzles(self, date_start: str | None = None,
-                                 date_end: str | None = None) -> list[RabbitholePuzzle]:
+    async def rabbithole_puzzles(
+        self, date_start: str | None = None, date_end: str | None = None
+    ) -> list[RabbitholePuzzle]:
         """Return every Rabbithole puzzle between two dates (default: all),
         newest first, with their questions and answers."""
         return await run_async(self._http, self._settings, self._op_rabbithole_puzzles(date_start, date_end))
@@ -669,8 +734,9 @@ class AsyncAtlanticGamesClient(_Operations):
         cookies. Fetches the puzzle first if you give only its ID."""
         return await run_async(self._http, self._settings, self._op_rabbithole_game(puzzle))
 
-    async def rabbithole_games(self, date_start: str | None = None,
-                               date_end: str | None = None) -> list[RabbitholeGame]:
+    async def rabbithole_games(
+        self, date_start: str | None = None, date_end: str | None = None
+    ) -> list[RabbitholeGame]:
         """Return your saved Rabbithole games between two dates (default:
         all), oldest first. Needs cookies."""
         return await run_async(self._http, self._settings, self._op_rabbithole_games(date_start, date_end))

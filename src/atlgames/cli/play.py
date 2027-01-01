@@ -2,6 +2,7 @@
 
 Games are played locally: nothing is saved to your Atlantic account.
 """
+
 import random
 from typing import Annotated
 
@@ -50,8 +51,7 @@ def ask(prompt: str) -> str:
 
 def register(app: typer.Typer) -> None:
     """Add the play commands to the root app."""
-    play = typer.Typer(help="Play a game here in the terminal. Nothing is saved to your account.",
-                       no_args_is_help=True)
+    play = typer.Typer(help="Play a game here in the terminal. Nothing is saved to your account.", no_args_is_help=True)
     play.command("bracket-city")(play_bracket_city)
     play.command("rabbithole")(play_rabbithole)
     app.add_typer(play, name="play")
@@ -59,8 +59,9 @@ def register(app: typer.Typer) -> None:
 
 def play_bracket_city(
     date: DateArgument = "today",
-    resume: Annotated[bool, typer.Option("--resume", help="Start from your saved game (needs cookies; "
-                                                         "it's read, never changed).")] = False,
+    resume: Annotated[
+        bool, typer.Option("--resume", help="Start from your saved game (needs cookies; it's read, never changed).")
+    ] = False,
 ) -> None:
     """Play Bracket City: solve the clues inside the brackets, innermost first."""
     day = date_arg(date, "bracket-city")
@@ -73,8 +74,9 @@ def play_bracket_city(
             by_text = {c.text: c.index for c in puzzle.clues()}
             solved = {by_text[t] for t in game.data.solvedExpressions if t in by_text}
     wrong = peeks = reveals = 0
-    console.print(Text(f"Bracket City {puzzle.puzzleDate}" + (f" by {puzzle.author}" if puzzle.author else ""),
-                       style="bold"))
+    console.print(
+        Text(f"Bracket City {puzzle.puzzleDate}" + (f" by {puzzle.author}" if puzzle.author else ""), style="bold")
+    )
     console.print(Text(BRACKET_HELP, style="dim"))
     total = len(puzzle.clues())
     try:
@@ -137,8 +139,7 @@ def play_rabbithole(puzzle: RabbitholeArgument = None) -> None:
     choice.
     """
     puzzle = rabbithole_puzzle(state.client(), puzzle)
-    console.print(Text(f"Rabbithole {puzzle.date}" + (f" by {puzzle.byline}" if puzzle.byline else ""),
-                       style="bold"))
+    console.print(Text(f"Rabbithole {puzzle.date}" + (f" by {puzzle.byline}" if puzzle.byline else ""), style="bold"))
     console.print(Text(RABBITHOLE_HELP, style="dim"))
     results: list[str] = []
     try:
@@ -148,8 +149,7 @@ def play_rabbithole(puzzle: RabbitholeArgument = None) -> None:
         console.print(f"Stopped after {len(results)} questions.")
     score = sum(RABBITHOLE_RESULTS[r] for r in results)
     console.print()
-    console.print(f"[bold]Score: {score} of {puzzle.max_score}[/bold] "
-                  + "".join(RESULT_ICONS[r] for r in results))
+    console.print(f"[bold]Score: {score} of {puzzle.max_score}[/bold] " + "".join(RESULT_ICONS[r] for r in results))
     if len(results) == len(puzzle.questions):
         if puzzle.recirculationBlurb:
             console.print(Text(strip_html(puzzle.recirculationBlurb), style="italic"))

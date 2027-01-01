@@ -9,6 +9,7 @@ board; each letter falls down its own column onto whatever is there, and
 the goal is to make every row a word. A solution step `wordIndex * 10 +
 column` drops that word with its first letter in that column.
 """
+
 import datetime
 import json
 import re
@@ -65,6 +66,7 @@ def date_of(index: int) -> str:
 @dataclass(frozen=True)
 class Drop:
     """One move: drop a word with its first letter in a column."""
+
     word: str
     word_index: int
     column: int

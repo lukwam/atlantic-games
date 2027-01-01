@@ -8,6 +8,7 @@ Streaks count consecutive puzzle dates you completed, whenever you played
 them. `on_the_day_*` streaks only count games marked as solved on their
 publication date, which Bracket City has recorded since about August 2025.
 """
+
 import datetime
 from dataclasses import dataclass
 from dataclasses import field
@@ -35,6 +36,7 @@ def _streaks(dates: Iterable[str], today: datetime.date) -> tuple[int, int]:
 @dataclass
 class BracketCityStats:
     """Your Bracket City record."""
+
     played: int = 0
     completed: int = 0
     in_progress: int = 0
@@ -55,8 +57,7 @@ class BracketCityStats:
     completed_dates: list[str] = field(default_factory=list)
 
 
-def bracket_city_stats(games: Iterable[BracketCityGame],
-                       today: datetime.date | None = None) -> BracketCityStats:
+def bracket_city_stats(games: Iterable[BracketCityGame], today: datetime.date | None = None) -> BracketCityStats:
     """Return stats for saved Bracket City games (from `bracket_city_games()`)."""
     today = today or datetime.datetime.now(EASTERN).date()
     stats = BracketCityStats()
@@ -94,6 +95,7 @@ def bracket_city_stats(games: Iterable[BracketCityGame],
 @dataclass
 class RabbitholeStats:
     """Your Rabbithole record."""
+
     played: int = 0
     completed: int = 0
     total_score: int = 0
@@ -116,8 +118,7 @@ def rabbithole_stats(games: Iterable[RabbitholeGame]) -> RabbitholeStats:
         if game.complete:
             stats.completed += 1
             stats.total_score += data.score
-            stats.perfect += bool(data.questionResults) and all(
-                r == "correct_first_try" for r in data.questionResults)
+            stats.perfect += bool(data.questionResults) and all(r == "correct_first_try" for r in data.questionResults)
     if stats.completed:
         stats.average_score = stats.total_score / stats.completed
     return stats

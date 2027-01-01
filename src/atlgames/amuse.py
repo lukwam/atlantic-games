@@ -12,6 +12,7 @@ when Amuse Labs deploys. `decode_rawc` tries the known lengths, then plain
 base64; the client re-reads the lengths from the current `c-min.js` when
 both fail.
 """
+
 import base64
 import json
 import re
@@ -76,12 +77,10 @@ def decode_rawc(rawc: str, passes=SCRAMBLE_PASSES) -> dict:
             continue
         if isinstance(data, dict):
             return data
-    raise AtlanticGamesParseError(
-        "Couldn't decode the Amuse Labs puzzle; Amuse Labs may have changed its encoding")
+    raise AtlanticGamesParseError("Couldn't decode the Amuse Labs puzzle; Amuse Labs may have changed its encoding")
 
 
-_PASS = re.compile(r"for\((?:var )?n=(\d+);n<t\.length;n\+=(\d+)\)\{(.*?)\}?(?=\(e=\[\]\)|for\((?:var )?n=|$)",
-                   re.S)
+_PASS = re.compile(r"for\((?:var )?n=(\d+);n<t\.length;n\+=(\d+)\)\{(.*?)\}?(?=\(e=\[\]\)|for\((?:var )?n=|$)", re.S)
 _RUN = re.compile(r"c=(\d+)\+s<t\.length\?(\d+):")
 
 
@@ -96,8 +95,8 @@ def passes_from_js(js: str) -> tuple[tuple[int, int, tuple[int, ...]], ...]:
         start = match.start() if match else -1
     if start < 0:
         raise AtlanticGamesParseError("Couldn't find Amuse Labs' unscramble function")
-    body = js[start:start + 4000]
-    body = body[:body.find("return i.join")] if "return i.join" in body else body
+    body = js[start : start + 4000]
+    body = body[: body.find("return i.join")] if "return i.join" in body else body
     passes = []
     for match in _PASS.finditer(body):
         sizes = tuple(int(b) for a, b in _RUN.findall(match.group(3)) if int(b) == int(a) + 1)
@@ -119,7 +118,8 @@ def page_params(html: str) -> dict:
     if not match:
         title = TITLE.search(html)
         raise AtlanticGamesParseError(
-            f"Amuse Labs returned no puzzle data ({title.group(1).strip() if title else 'no title'})")
+            f"Amuse Labs returned no puzzle data ({title.group(1).strip() if title else 'no title'})"
+        )
     try:
         return json.loads(match.group(1))
     except ValueError:
