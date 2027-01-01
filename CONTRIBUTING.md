@@ -44,7 +44,7 @@ uvicorn atlgames.api:app --reload
 
 ## Project layout
 
-```
+```text
 src/atlgames/
     client.py        AtlanticGamesClient and AsyncAtlanticGamesClient: every operation, written once
     transport.py     Requests, retries and error mapping for both clients

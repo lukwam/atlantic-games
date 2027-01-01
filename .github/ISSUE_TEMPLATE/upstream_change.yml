@@ -1,0 +1,29 @@
+name: Upstream API / Game Change
+description: Report when The Atlantic or Amuse Labs changes a game, endpoint, schema, or scramble
+labels: ["bug", "live-check"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        The Atlantic and Amuse Labs change these services without notice, so reports with
+        the failing date and error are very helpful. **Never paste your `atljwt6` cookie.**
+  - type: dropdown
+    id: service
+    attributes:
+      label: Affected game or service
+      options:
+        - Bracket City (CloudFront JSON)
+        - The Crossword / Caleb's Inferno (Amuse Labs PuzzleMe)
+        - Rabbithole (GraphQL)
+        - Atlantic Trivia / Stacks archive
+        - Saved games & stats (batchGameStates / CrosswordPlay)
+        - New Atlantic game
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Failing puzzle date or ID, method/`atlg` command, and sanitized error message.
+    validations:
+      required: true
