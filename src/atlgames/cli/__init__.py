@@ -9,6 +9,7 @@ To build your own command line on top of atlg, use the public API in
 ``FormatOption`` and ``get_client()``. ``create_app`` and ``run`` can also be
 imported from here.
 """
+
 from typing import Any
 
 _EXTENSION_NAMES = {"create_app", "run"}
@@ -16,8 +17,7 @@ _EXTENSION_NAMES = {"create_app", "run"}
 
 def _missing_extra(err: ImportError) -> SystemExit:
     return SystemExit(
-        f'atlg needs the cli extra ({err.name} is missing). Install it with:\n'
-        '    pip install "atlantic-games[cli]"'
+        f'atlg needs the cli extra ({err.name} is missing). Install it with:\n    pip install "atlantic-games[cli]"'
     )
 
 

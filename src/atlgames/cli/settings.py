@@ -1,4 +1,5 @@
 """atlg auth and config commands."""
+
 import datetime
 from pathlib import Path
 from typing import Annotated
@@ -80,8 +81,10 @@ def login(
 
     profile = state.active_profile
     if account.expired:
-        console.print("[red]These cookies have expired.[/red] Log in to theatlantic.com again and copy "
-                      "them again. Nothing was saved.")
+        console.print(
+            "[red]These cookies have expired.[/red] Log in to theatlantic.com again and copy "
+            "them again. Nothing was saved."
+        )
         raise typer.Exit(1)
     if verify:
         try:
@@ -93,8 +96,10 @@ def login(
     state.config.set(profile, "cookies", cookie_header(cookies))
     console.print(f"Saved cookies to profile [bold]{profile}[/bold] in {state.config.path}")
     if account.expires_at:
-        console.print(f"[dim]The login expires on {account.expires_at:%Y-%m-%d}; theatlantic.com renews it "
-                      "as you browse, so copy it again then.[/dim]")
+        console.print(
+            f"[dim]The login expires on {account.expires_at:%Y-%m-%d}; theatlantic.com renews it "
+            "as you browse, so copy it again then.[/dim]"
+        )
 
 
 def status(fmt: FormatOption = None) -> None:
@@ -189,8 +194,7 @@ def profiles_list(fmt: FormatOption = None) -> None:
     active = state.active_profile
     names = sorted(set(state.config.profiles()) | {active})
     data = [
-        {"name": name, "active": name == active, "cookies": bool(state.config.get(name, "cookies"))}
-        for name in names
+        {"name": name, "active": name == active, "cookies": bool(state.config.get(name, "cookies"))} for name in names
     ]
 
     def table(data):
@@ -223,8 +227,9 @@ def profiles_delete(name: str) -> None:
 
 def build_auth_app() -> typer.Typer:
     """Return a new `auth` command group."""
-    app = typer.Typer(help=f"Log in with your Atlantic cookies (or set {COOKIES_ENV}) and check them.",
-                      no_args_is_help=True)
+    app = typer.Typer(
+        help=f"Log in with your Atlantic cookies (or set {COOKIES_ENV}) and check them.", no_args_is_help=True
+    )
     app.command("login")(login)
     app.command("status")(status)
     app.command("logout")(logout)

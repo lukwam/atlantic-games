@@ -4,6 +4,7 @@ Use the methods on the model: ``CrosswordPuzzle.squares()`` and
 ``CrosswordPuzzle.entries()``. Amuse Labs stores the grid column-major
 (``box[x][y]``); everything here is row-major, with (row, col) from 0.
 """
+
 from dataclasses import dataclass
 from dataclasses import field
 from typing import TYPE_CHECKING
@@ -71,13 +72,18 @@ def crossword_squares(puzzle: "CrosswordPuzzle") -> list[Square]:
                 if label == "0":
                     label = None
             info = infos.get((row, col), {})
-            squares.append(Square(
-                index=row * puzzle.w + col, row=row, col=col, block=block,
-                answer="" if block else (puzzle.box[col][row] or ""),
-                label=None if block else label,
-                circled=bool(info.get("isCircled")),
-                shaded=bool(info.get("bgColor")) and not block,
-            ))
+            squares.append(
+                Square(
+                    index=row * puzzle.w + col,
+                    row=row,
+                    col=col,
+                    block=block,
+                    answer="" if block else (puzzle.box[col][row] or ""),
+                    label=None if block else label,
+                    circled=bool(info.get("isCircled")),
+                    shaded=bool(info.get("bgColor")) and not block,
+                )
+            )
     return squares
 
 
@@ -86,8 +92,7 @@ def crossword_entries(puzzle: "CrosswordPuzzle") -> list[Entry]:
     raw = []
     for word in puzzle.placedWords:
         direction = "Across" if word.acrossNotDown else "Down"
-        coords = tuple((word.y, word.x + i) if word.acrossNotDown else (word.y + i, word.x)
-                       for i in range(word.nBoxes))
+        coords = tuple((word.y, word.x + i) if word.acrossNotDown else (word.y + i, word.x) for i in range(word.nBoxes))
         cells = tuple(r * puzzle.w + c for r, c in coords)
         try:
             number = int(word.clueNum) if word.clueNum is not None else None

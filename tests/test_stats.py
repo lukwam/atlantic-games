@@ -1,4 +1,5 @@
 """Stats computed from saved games."""
+
 import datetime
 
 import pytest
@@ -15,19 +16,28 @@ TODAY = datetime.date(2026, 10, 11)
 
 def game(date: str, progress: str = "complete", **state) -> BracketCityGame:
     data = {"solvedExpressions": ["a"], "totalKeystrokes": 10, "minimumKeystrokes": 10, **state}
-    return BracketCityGame(gameKey=f"{date}:bracket-city:v1", gameSlug="bracket-city", gameDate=date, gameId="v1",
-                           progress=progress, gameState=data)
+    return BracketCityGame(
+        gameKey=f"{date}:bracket-city:v1",
+        gameSlug="bracket-city",
+        gameDate=date,
+        gameId="v1",
+        progress=progress,
+        gameState=data,
+    )
 
 
-@pytest.mark.parametrize("dates,today,expected", [
-    ([], TODAY, (0, 0)),
-    (["2026-10-11"], TODAY, (1, 1)),
-    (["2026-10-09", "2026-10-10"], TODAY, (2, 2)),          # reaching yesterday still counts
-    (["2026-10-08", "2026-10-09"], TODAY, (0, 2)),          # broken two days ago
-    (["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-10", "2026-10-11"], TODAY, (2, 3)),
-    (["2026-10-11", "2026-10-10", "2026-10-10"], TODAY, (2, 2)),  # order and duplicates don't matter
-    (["2026-02-28", "2026-03-01"], datetime.date(2026, 3, 1), (2, 2)),
-])
+@pytest.mark.parametrize(
+    "dates,today,expected",
+    [
+        ([], TODAY, (0, 0)),
+        (["2026-10-11"], TODAY, (1, 1)),
+        (["2026-10-09", "2026-10-10"], TODAY, (2, 2)),  # reaching yesterday still counts
+        (["2026-10-08", "2026-10-09"], TODAY, (0, 2)),  # broken two days ago
+        (["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-10", "2026-10-11"], TODAY, (2, 3)),
+        (["2026-10-11", "2026-10-10", "2026-10-10"], TODAY, (2, 2)),  # order and duplicates don't matter
+        (["2026-02-28", "2026-03-01"], datetime.date(2026, 3, 1), (2, 2)),
+    ],
+)
 def test_streaks(dates, today, expected):
     assert _streaks(dates, today) == expected
 
@@ -39,7 +49,7 @@ def test_bracket_city_stats():
         game("2026-10-10", solvedOnPubDate=False, megaPeekedClues=["y"], hintModeClues=["z"]),
         game("2026-10-11", "inProgress"),
         game("2026-10-01", "notStarted", solvedExpressions=[]),  # opened, never played: skipped
-        game("2026-09-30", "notStarted"),                         # reset after playing: counts as played
+        game("2026-09-30", "notStarted"),  # reset after playing: counts as played
         game("2026-09-01", solvedOnPubDate=None),
     ]
     stats = bracket_city_stats(games, today=TODAY)
@@ -73,8 +83,14 @@ def test_bracket_city_stats_from_saved_games():
 
 
 def rabbithole_game(progress: str, results: list[str], score: int) -> RabbitholeGame:
-    return RabbitholeGame(gameKey="k", gameSlug="rabbithole", gameDate="2026-10-09", gameId="53", progress=progress,
-                          gameState={"questionResults": results, "score": score})
+    return RabbitholeGame(
+        gameKey="k",
+        gameSlug="rabbithole",
+        gameDate="2026-10-09",
+        gameId="53",
+        progress=progress,
+        gameState={"questionResults": results, "score": score},
+    )
 
 
 def test_rabbithole_stats():
@@ -87,6 +103,5 @@ def test_rabbithole_stats():
     stats = rabbithole_stats(games)
     assert (stats.played, stats.completed, stats.total_score, stats.perfect) == (3, 2, 38, 1)
     assert stats.average_score == 19
-    assert stats.results == {"correct_first_try": 12, "correct_with_hint": 1, "incorrect": 1,
-                             "correct_with_choice": 1}
+    assert stats.results == {"correct_first_try": 12, "correct_with_hint": 1, "incorrect": 1, "correct_with_choice": 1}
     assert rabbithole_stats([]).average_score is None

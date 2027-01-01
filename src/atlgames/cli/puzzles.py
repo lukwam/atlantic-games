@@ -2,6 +2,7 @@
 
 Answers are hidden unless --answers is given, in every output format.
 """
+
 import enum
 from pathlib import Path
 from typing import Annotated
@@ -41,8 +42,9 @@ class Series(str, enum.Enum):
     inferno = "inferno"
 
 
-SeriesOption = Annotated[Series, typer.Option("--series", "-s", help="daily (the Crossword) or inferno "
-                                                                      "(Caleb's Inferno).")]
+SeriesOption = Annotated[
+    Series, typer.Option("--series", "-s", help="daily (the Crossword) or inferno (Caleb's Inferno).")
+]
 
 
 def register(app: typer.Typer) -> None:
@@ -100,8 +102,9 @@ def bracket_city(
     date: DateArgument = "today",
     answers: AnswersOption = False,
     clues: Annotated[bool, typer.Option("--clues", "-c", help="List the clues, innermost ones included.")] = False,
-    steps: Annotated[bool, typer.Option("--steps", help="Show a solving order, one clue at a time "
-                                                        "(shows the answers).")] = False,
+    steps: Annotated[
+        bool, typer.Option("--steps", help="Show a solving order, one clue at a time (shows the answers).")
+    ] = False,
     fmt: FormatOption = None,
 ) -> None:
     """Show a Bracket City puzzle: the bracketed text, solved with --answers.
@@ -114,8 +117,9 @@ def bracket_city(
     data = views.bracket_city_view(puzzle, answers, clues, steps)
 
     def table(data):
-        yield Text(f"Bracket City {data['date']}" + (f" by {data['author']}" if data.get("author") else ""),
-                   style="bold")
+        yield Text(
+            f"Bracket City {data['date']}" + (f" by {data['author']}" if data.get("author") else ""), style="bold"
+        )
         yield Text(f"{data['clue_count']} clues, nested {data['depth']} deep", style="dim")
         yield Text()
         yield bracket_text(data["puzzle"])
@@ -173,8 +177,7 @@ def save_crossword(puzzle, path: Path) -> None:
     """Save a crossword in the format matching the file extension."""
     fmt = path.suffix.lower().lstrip(".")
     if fmt not in formats.FORMATS:
-        raise typer.BadParameter(f"Use a .puz, .ipuz or .xml file name, not {path.name!r}.",
-                                 param_hint="'--save'")
+        raise typer.BadParameter(f"Use a .puz, .ipuz or .xml file name, not {path.name!r}.", param_hint="'--save'")
     try:
         data = formats.export(puzzle, fmt)
     except AtlanticGamesExportError as err:
@@ -192,13 +195,17 @@ def crossword(
     answers: AnswersOption = False,
     clues: Annotated[bool, typer.Option(help="Show the clues.")] = True,
     puzzle_id: Annotated[
-        Optional[str], typer.Option("--id", help="Show the crossword with this puzzle ID instead "
-                                                 "(see atlg list crossword).")
+        Optional[str],
+        typer.Option("--id", help="Show the crossword with this puzzle ID instead (see atlg list crossword)."),
     ] = None,
     save: Annotated[
         Optional[Path],
-        typer.Option("--save", "-o", help="Save as a crossword file instead: .puz, .ipuz or .xml (Crossword Compiler).",
-                     dir_okay=False),
+        typer.Option(
+            "--save",
+            "-o",
+            help="Save as a crossword file instead: .puz, .ipuz or .xml (Crossword Compiler).",
+            dir_okay=False,
+        ),
     ] = None,
     fmt: FormatOption = None,
 ) -> None:
@@ -225,8 +232,9 @@ def crossword(
         if data.get("title") and data["title"] not in heading and data["date"] not in data["title"]:
             heading += f": {data['title']}"
         yield Text(heading, style="bold")
-        yield Text(f"By {data['constructor']}" + (f" · Edited by {data['editor']}" if data.get("editor") else ""),
-                   style="dim")
+        yield Text(
+            f"By {data['constructor']}" + (f" · Edited by {data['editor']}" if data.get("editor") else ""), style="dim"
+        )
         if data.get("notes"):
             yield Text(data["notes"], style="italic")
         yield crossword_grid(puzzle, answers)
@@ -273,8 +281,7 @@ RabbitholeArgument = Annotated[
 ]
 
 
-def rabbithole(puzzle: RabbitholeArgument = None, answers: AnswersOption = False,
-               fmt: FormatOption = None) -> None:
+def rabbithole(puzzle: RabbitholeArgument = None, answers: AnswersOption = False, fmt: FormatOption = None) -> None:
     """Show a Rabbithole puzzle: its first question, or every question and answer with --answers.
 
     Each question names the previous answer, so only the first is shown
@@ -283,8 +290,10 @@ def rabbithole(puzzle: RabbitholeArgument = None, answers: AnswersOption = False
     data = views.rabbithole_view(rabbithole_puzzle(state.client(), puzzle), answers)
 
     def table(data):
-        yield Text(f"Rabbithole {data['date']} (#{data['id']})"
-                   + (f" by {data['byline']}" if data.get("byline") else ""), style="bold")
+        yield Text(
+            f"Rabbithole {data['date']} (#{data['id']})" + (f" by {data['byline']}" if data.get("byline") else ""),
+            style="bold",
+        )
         if not answers:
             yield Text(f"{data['question_count']} questions, each leading to the next. The first:", style="dim")
             yield Text()
@@ -298,8 +307,9 @@ def rabbithole(puzzle: RabbitholeArgument = None, answers: AnswersOption = False
             t.add_row(str(q["number"]), q["question"], q["answer"])
         yield t
         if data.get("article"):
-            yield Text.assemble(("Article: ", "bold"), data["article"]["title"] or "", " ",
-                                (data["article"]["url"] or "", "dim"))
+            yield Text.assemble(
+                ("Article: ", "bold"), data["article"]["title"] or "", " ", (data["article"]["url"] or "", "dim")
+            )
 
     emit(data, fmt, table)
 
@@ -329,12 +339,12 @@ def trivia(
     def table(data):
         yield Text(f"{data['title']} ({data['date']})", style="bold")
         if not data["questions"]:
-            yield Text("This article has no questions (before 2026-03-13 Trivia was a weekly roundup).",
-                       style="dim")
+            yield Text("This article has no questions (before 2026-03-13 Trivia was a weekly roundup).", style="dim")
         for q in data["questions"]:
             yield Text()
-            yield Text.assemble((f"{q['number']}. ", "bold"), (f"{q['topic']}: " if q["topic"] else "", "cyan"),
-                                q["question"])
+            yield Text.assemble(
+                (f"{q['number']}. ", "bold"), (f"{q['topic']}: " if q["topic"] else "", "cyan"), q["question"]
+            )
             if "answer" in q:
                 yield Text(f"   {q['answer']}", style="bold green")
                 if q.get("explanation"):
@@ -357,17 +367,22 @@ def stacks(
         yield Text.assemble(("Words: ", "bold"), "  ".join(w.upper() for w in data["words"]))
         base = Text()
         for letter in data["base"]:
-            base.append(" · " if letter == "-" else f" {letter.upper()} ",
-                        style="dim" if letter == "-" else "bold white on grey35")
+            base.append(
+                " · " if letter == "-" else f" {letter.upper()} ",
+                style="dim" if letter == "-" else "bold white on grey35",
+            )
         yield Text.assemble(("Base:  ", "bold"), base)
         if "drops" in data:
-            yield Text.assemble(("Drops: ", "bold"), ", ".join(f"{d['word'].upper()} in column {d['column']}"
-                                                              for d in data["drops"]))
+            yield Text.assemble(
+                ("Drops: ", "bold"), ", ".join(f"{d['word'].upper()} in column {d['column']}" for d in data["drops"])
+            )
             board = Text()
             for row in data["board"]:
                 for letter in row:
-                    board.append("   " if letter == " " else f" {letter.upper()} ",
-                                 style="" if letter == " " else "bold black on green")
+                    board.append(
+                        "   " if letter == " " else f" {letter.upper()} ",
+                        style="" if letter == " " else "bold black on green",
+                    )
                 board.append("\n")
             yield board
 
@@ -383,8 +398,7 @@ def games(fmt: FormatOption = None) -> None:
         for column in ("Game", "Slug", "By", "Archive", "Description"):
             t.add_column(column)
         for g in data:
-            t.add_row(g["name"], g["slug"], g["author"] or "", "yes" if g["archive"] else "",
-                      g["description"] or "")
+            t.add_row(g["name"], g["slug"], g["author"] or "", "yes" if g["archive"] else "", g["description"] or "")
         yield t
 
     emit(data, fmt, table)
@@ -418,8 +432,11 @@ def list_table(columns: list[str], title: str):
 def list_bracket_city(start: FromOption = None, end: ToOption = None, fmt: FormatOption = None) -> None:
     """List Bracket City's dates (the archive starts on 2025-01-01)."""
     first, last = window(start, end, "bracket-city")
-    data = [{"date": d} for d in state.client().bracket_city_dates()
-            if (not first or d >= first) and (not last or d <= last)]
+    data = [
+        {"date": d}
+        for d in state.client().bracket_city_dates()
+        if (not first or d >= first) and (not last or d <= last)
+    ]
     emit(data, fmt, list_table(["date"], "Bracket City"))
 
 
@@ -427,8 +444,9 @@ def list_crossword(
     series: SeriesOption = Series.daily,
     start: FromOption = None,
     end: ToOption = None,
-    limit: Annotated[Optional[int], typer.Option("--limit", "-n", help="At most this many (default: 30 "
-                                                                         "without --from).", min=1)] = None,
+    limit: Annotated[
+        Optional[int], typer.Option("--limit", "-n", help="At most this many (default: 30 without --from).", min=1)
+    ] = None,
     fmt: FormatOption = None,
 ) -> None:
     """List crosswords, newest first, with their IDs."""

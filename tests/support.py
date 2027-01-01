@@ -4,6 +4,7 @@ The fixtures in tests/fixtures are trimmed captures of real responses from
 Bracket City's CloudFront files, Amuse Labs, The Atlantic's GraphQL API and
 the Stacks site. Saved games and login tokens are made up.
 """
+
 import base64
 import functools
 import json
@@ -47,8 +48,10 @@ def crossword_params(name: str) -> dict:
 
 def crossword_page(params: dict, title: str = "A crossword") -> str:
     """An Amuse Labs puzzle page with these params."""
-    return (f"<html><head><title>{title}</title></head><body>"
-            f'<script type="application/json" id="params">{json.dumps(params)}</script></body></html>')
+    return (
+        f"<html><head><title>{title}</title></head><body>"
+        f'<script type="application/json" id="params">{json.dumps(params)}</script></body></html>'
+    )
 
 
 def b64json(data) -> str:
@@ -57,14 +60,25 @@ def b64json(data) -> str:
 
 def fake_jwt(claims: dict) -> str:
     """An unsigned JWT with these claims (the client never verifies them)."""
+
     def part(data: dict) -> str:
         return base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip("=")
+
     return f"{part({'alg': 'RS256', 'typ': 'JWT'})}.{part(claims)}.ZmFrZS1zaWduYXR1cmU"
 
 
 def session_token(uuid: str = USER_UUID, **claims) -> str:
-    return fake_jwt({"uuid": uuid, "user_uuid": uuid, "token_type": "sliding",
-                     "iat": 1790000000, "exp": 1792592000, "refresh_exp": 1821536000, **claims})
+    return fake_jwt(
+        {
+            "uuid": uuid,
+            "user_uuid": uuid,
+            "token_type": "sliding",
+            "iat": 1790000000,
+            "exp": 1792592000,
+            "refresh_exp": 1821536000,
+            **claims,
+        }
+    )
 
 
 def cookies(uuid: str = USER_UUID) -> dict[str, str]:

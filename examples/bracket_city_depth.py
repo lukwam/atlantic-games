@@ -5,6 +5,7 @@ No spoilers: prints each puzzle's depth and clue count, not its answers.
     pip install atlantic-games
     python bracket_city_depth.py --from 2026-09-01 --top 5
 """
+
 import argparse
 
 from atlgames import AtlanticGamesClient
@@ -26,7 +27,7 @@ def main() -> None:
         puzzles = [client.bracket_city(date) for date in dates]
 
     puzzles.sort(key=lambda p: (-p.depth, -len(p.clues()), p.puzzleDate))
-    for puzzle in puzzles[:args.top]:
+    for puzzle in puzzles[: args.top]:
         print(f"{puzzle.puzzleDate}  depth {puzzle.depth}  {len(puzzle.clues())} clues  by {puzzle.author}")
 
 

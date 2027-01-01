@@ -6,6 +6,7 @@ example ATLANTIC_COOKIES="atljwt6=...".
     pip install atlantic-games
     ATLANTIC_COOKIES="atljwt6=..." python bracket_city_efficiency.py --days 180
 """
+
 import argparse
 import collections
 import datetime

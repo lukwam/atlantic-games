@@ -1,4 +1,5 @@
 """Tests for the public CLI extension API in atlgames.cli.extension."""
+
 import datetime
 import json
 from unittest import mock
@@ -44,8 +45,11 @@ def tool_app() -> typer.Typer:
     def bracket_city(date: str = "today", fmt: FormatOption = None) -> None:
         day = extension.parse_date(date, "bracket-city")
         game = extension.get_client().bracket_city_game(day.isoformat())
-        emit({"date": game.gameDate, "progress": game.progress.value}, fmt,
-             table=lambda data: [key_value_table(data, title="Bracket City")])
+        emit(
+            {"date": game.gameDate, "progress": game.progress.value},
+            fmt,
+            table=lambda data: [key_value_table(data, title="Bracket City")],
+        )
 
     return app
 
@@ -65,20 +69,25 @@ def test_name_help_and_version():
 
 
 def test_extension_commands_get_root_options():
-    result = runner.invoke(tool_app(), ["--profile", "alice", "--cookies", "atljwt6=x", "-f", "json",
-                                        "sync", "whoami"])
+    result = runner.invoke(tool_app(), ["--profile", "alice", "--cookies", "atljwt6=x", "-f", "json", "sync", "whoami"])
     assert json.loads(result.stdout) == {"profile": "alice", "cookies": "atljwt6=x", "source": "--cookies"}
 
 
 def test_extension_commands_use_the_client_formats_and_tables(monkeypatch):
     client = mock.Mock()
     client.bracket_city_game.return_value = BracketCityGame(
-        gameKey="2026-10-10:bracket-city:v1", gameSlug="bracket-city", gameDate="2026-10-10",
-        gameId="v1", progress="complete")
+        gameKey="2026-10-10:bracket-city:v1",
+        gameSlug="bracket-city",
+        gameDate="2026-10-10",
+        gameId="v1",
+        progress="complete",
+    )
     monkeypatch.setattr(State, "client", lambda self: client)
 
-    assert runner.invoke(tool_app(), ["sync", "bracket-city", "--date", "yesterday", "-f", "value(progress)"]
-                         ).stdout == "complete\n"
+    assert (
+        runner.invoke(tool_app(), ["sync", "bracket-city", "--date", "yesterday", "-f", "value(progress)"]).stdout
+        == "complete\n"
+    )
     client.bracket_city_game.assert_called_with("2026-10-10")
     table = runner.invoke(tool_app(), ["sync", "bracket-city"])
     assert table.exit_code == 0 and "Bracket City" in table.stdout

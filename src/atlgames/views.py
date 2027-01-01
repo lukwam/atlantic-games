@@ -8,6 +8,7 @@ once resolved.
 
 Clues and questions are numbered from 1, as the games show them.
 """
+
 import dataclasses
 from collections.abc import Iterable
 from typing import Any
@@ -37,9 +38,14 @@ RABBITHOLE_RESULTS = {
 # Puzzles
 
 
-def bracket_city_view(puzzle: BracketCityPuzzle, answers: bool = False, clues: bool = False,
-                      steps: bool = False, solved: Iterable[int] | None = None,
-                      saved: BracketCityGame | None = None) -> dict:
+def bracket_city_view(
+    puzzle: BracketCityPuzzle,
+    answers: bool = False,
+    clues: bool = False,
+    steps: bool = False,
+    solved: Iterable[int] | None = None,
+    saved: BracketCityGame | None = None,
+) -> dict:
     """A Bracket City puzzle: the bracketed text, and the clues or answers if asked.
 
     `clues` lists every clue, with its answer if `answers`; `steps` adds a
@@ -63,17 +69,26 @@ def bracket_city_view(puzzle: BracketCityPuzzle, answers: bool = False, clues: b
     }
     if progress:
         data["solved_count"] = len(done)
-        data["available"] = [{"number": c.index + 1, "clue": c.text, "depth": c.depth}
-                             for c in puzzle.available(sorted(done))]
+        data["available"] = [
+            {"number": c.index + 1, "clue": c.text, "depth": c.depth} for c in puzzle.available(sorted(done))
+        ]
     if saved is not None:
         game = saved.data
-        data["saved_game"] = {"progress": saved.progress.value, "wrong_guesses": game.wrongGuesses,
-                              "peeks": len(game.peekedClues), "mega_peeks": len(game.megaPeekedClues)}
+        data["saved_game"] = {
+            "progress": saved.progress.value,
+            "wrong_guesses": game.wrongGuesses,
+            "peeks": len(game.peekedClues),
+            "mega_peeks": len(game.megaPeekedClues),
+        }
     if clues or answers:
         data["clues"] = [
-            {"number": c.index + 1, "depth": c.depth, "parent": None if c.parent is None else c.parent + 1,
-             "clue": clue_outline(puzzle, c),
-             **({"resolved": c.text, "answer": c.answer} if answers else {})}
+            {
+                "number": c.index + 1,
+                "depth": c.depth,
+                "parent": None if c.parent is None else c.parent + 1,
+                "clue": clue_outline(puzzle, c),
+                **({"resolved": c.text, "answer": c.answer} if answers else {}),
+            }
             for c in all_clues
         ]
     if answers or len(done) == len(all_clues):
@@ -84,8 +99,10 @@ def bracket_city_view(puzzle: BracketCityPuzzle, answers: bool = False, clues: b
             data["caption"] = puzzle.puzzleSolution
         data["completion_url"] = puzzle.completionURL
     if steps:
-        data["steps"] = [{"step": n, "number": c.index + 1, "clue": c.text, "answer": c.answer}
-                         for n, c in enumerate(puzzle.steps(), 1)]
+        data["steps"] = [
+            {"step": n, "number": c.index + 1, "clue": c.text, "answer": c.answer}
+            for n, c in enumerate(puzzle.steps(), 1)
+        ]
     return data
 
 
@@ -98,11 +115,11 @@ def clue_outline(puzzle: BracketCityPuzzle, clue) -> str:
     return text
 
 
-def crossword_view(puzzle: CrosswordPuzzle, answers: bool = False, clues: bool = True,
-                   entries: bool = False) -> dict:
+def crossword_view(puzzle: CrosswordPuzzle, answers: bool = False, clues: bool = True, entries: bool = False) -> dict:
     """A crossword's grid and clues; `entries` adds each entry's position and crossings."""
-    grid = ["".join("#" if letter is None else (letter[:1] if answers else ".") for letter in row)
-            for row in puzzle.grid()]
+    grid = [
+        "".join("#" if letter is None else (letter[:1] if answers else ".") for letter in row) for row in puzzle.grid()
+    ]
     data: dict[str, Any] = {
         "date": puzzle.date,
         "series": puzzle.series,
@@ -126,9 +143,14 @@ def crossword_view(puzzle: CrosswordPuzzle, answers: bool = False, clues: bool =
     if entries:
         data["entries"] = []
         for entry in puzzle.entries():
-            item = {"id": entry.id, "direction": entry.direction, "clue": strip_html(entry.clue),
-                    "length": len(entry.cells), "start": list(entry.coordinates[0]),
-                    "crossings": list(entry.crossings)}
+            item = {
+                "id": entry.id,
+                "direction": entry.direction,
+                "clue": strip_html(entry.clue),
+                "length": len(entry.cells),
+                "start": list(entry.coordinates[0]),
+                "crossings": list(entry.crossings),
+            }
             if answers:
                 item["answer"] = entry.answer
             data["entries"].append(item)
@@ -145,8 +167,9 @@ def crossword_listing_row(listing: CrosswordListing) -> dict:
     }
 
 
-def rabbithole_view(puzzle: RabbitholePuzzle, answers: bool = False, answered: int = 0,
-                    hints: bool = False, choices: bool = False) -> dict:
+def rabbithole_view(
+    puzzle: RabbitholePuzzle, answers: bool = False, answered: int = 0, hints: bool = False, choices: bool = False
+) -> dict:
     """A Rabbithole puzzle: the questions up to the one being solved.
 
     Each question names the previous answer, so only the `answered`
@@ -188,8 +211,7 @@ def rabbithole_view(puzzle: RabbitholePuzzle, answers: bool = False, answered: i
 
 
 def rabbithole_listing_row(puzzle: RabbitholePuzzle) -> dict:
-    return {"date": puzzle.date, "id": puzzle.id, "byline": puzzle.byline,
-            "question_count": len(puzzle.questions)}
+    return {"date": puzzle.date, "id": puzzle.id, "byline": puzzle.byline, "question_count": len(puzzle.questions)}
 
 
 def trivia_view(article: TriviaArticle, answers: bool = False, hints: bool = False) -> dict:
@@ -200,24 +222,32 @@ def trivia_view(article: TriviaArticle, answers: bool = False, hints: bool = Fal
         if (hints or answers) and q.hintText:
             item["hint"] = strip_html(q.hintText)
         if answers:
-            item.update(answer=q.canonicalAnswer, valid_answers=q.validAnswers,
-                        explanation=strip_html(q.subtext))
+            item.update(answer=q.canonicalAnswer, valid_answers=q.validAnswers, explanation=strip_html(q.subtext))
             if q.relatedArticle:
                 item["article"] = {"title": strip_html(q.relatedArticle.title), "url": q.relatedArticle.url}
         questions.append(item)
-    return {"id": article.article_id, "date": article.date, "title": strip_html(article.title),
-            "url": article.url, "questions": questions}
+    return {
+        "id": article.article_id,
+        "date": article.date,
+        "title": strip_html(article.title),
+        "url": article.url,
+        "questions": questions,
+    }
 
 
 def trivia_listing_row(article: TriviaArticle) -> dict:
-    return {"date": article.date, "id": article.article_id, "title": strip_html(article.title),
-            "url": article.url}
+    return {"date": article.date, "id": article.article_id, "title": strip_html(article.title), "url": article.url}
 
 
 def stacks_view(puzzle: StacksPuzzle, answers: bool = False) -> dict:
     """A Stacks puzzle: the words to drop and the base row, and the solution if asked."""
-    data = {"date": puzzle.date, "id": puzzle.id, "title": puzzle.title,
-            "words": puzzle.wordStrings, "base": puzzle.blackPos}
+    data = {
+        "date": puzzle.date,
+        "id": puzzle.id,
+        "title": puzzle.title,
+        "words": puzzle.wordStrings,
+        "base": puzzle.blackPos,
+    }
     if answers:
         data["drops"] = [{"word": d.word, "column": d.column + 1} for d in puzzle.drops()]
         data["board"] = puzzle.rows()
@@ -226,9 +256,15 @@ def stacks_view(puzzle: StacksPuzzle, answers: bool = False) -> dict:
 
 def game_row(game: Game) -> dict:
     """A game on the games hub."""
-    return {"slug": game.slug, "name": game.name, "author": game.author, "archive": game.hasArchive,
-            "featured": game.isFeaturedGame,
-            "description": strip_html(game.shortDescription or game.description or ""), "url": game.url}
+    return {
+        "slug": game.slug,
+        "name": game.name,
+        "author": game.author,
+        "archive": game.hasArchive,
+        "featured": game.isFeaturedGame,
+        "description": strip_html(game.shortDescription or game.description or ""),
+        "url": game.url,
+    }
 
 
 # Your account and results
@@ -236,14 +272,21 @@ def game_row(game: Game) -> dict:
 
 def account_view(account: Account) -> dict:
     """When the login expires and the subscription flags, read from the cookies."""
-    return {"expires": account.expires_at.isoformat() if account.expires_at else None,
-            "expired": account.expired, "premium_access": account.premium_access, "ad_free": account.ad_free}
+    return {
+        "expires": account.expires_at.isoformat() if account.expires_at else None,
+        "expired": account.expired,
+        "premium_access": account.premium_access,
+        "ad_free": account.ad_free,
+    }
 
 
 def status_of(game: GameState | None) -> str:
     """Return complete, in progress or not played."""
-    if game is None or (game.progress.value == "notStarted" and not (game.gameState or {}).get(
-            "solvedExpressions") and not (game.gameState or {}).get("questionResults")):
+    if game is None or (
+        game.progress.value == "notStarted"
+        and not (game.gameState or {}).get("solvedExpressions")
+        and not (game.gameState or {}).get("questionResults")
+    ):
         return "not played"
     return "complete" if game.complete else "in progress"
 
@@ -322,8 +365,7 @@ def crossword_result(listing: CrosswordListing | CrosswordPuzzle, play: Crosswor
         "seconds": play.timeTaken if started else None,
         "correct_entries": play.nCorrectEntries if started else None,
         "entries": entries,
-        "help": [name for name in ("check", "reveal", "hint")
-                 if started and getattr(play, f"{name}Used")],
+        "help": [name for name in ("check", "reveal", "hint") if started and getattr(play, f"{name}Used")],
     }
 
 

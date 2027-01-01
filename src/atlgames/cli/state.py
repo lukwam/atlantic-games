@@ -1,4 +1,5 @@
 """Shared state for atlg commands: the active profile, cookies and client."""
+
 import datetime
 import os
 from dataclasses import dataclass

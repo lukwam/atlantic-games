@@ -6,6 +6,7 @@ access, ad free, ...). Neither is verified here: the claims are read locally
 so the client can say who you are and when the token expires, without a
 request.
 """
+
 import base64
 import datetime
 import json
@@ -71,8 +72,10 @@ def check_cookies(cookies: dict[str, str]) -> dict[str, str]:
         if not COOKIE_NAME.match(name):
             raise ValueError("A cookie has an invalid name (cookie values aren't shown)")
         if COOKIE_VALUE_FORBIDDEN.search(value):
-            raise ValueError(f"The {name} cookie's value has characters that can't be sent "
-                             "(such as line breaks or semicolons); its value isn't shown")
+            raise ValueError(
+                f"The {name} cookie's value has characters that can't be sent "
+                "(such as line breaks or semicolons); its value isn't shown"
+            )
     return cookies
 
 
@@ -101,6 +104,7 @@ class Account(BaseModel):
     Entitlements come from the `atljwt` cookie, so they're None if you only
     gave `atljwt6`.
     """
+
     model_config = ConfigDict(extra="allow")
 
     #: Your Atlantic user ID. Amuse Labs keys your crossword plays by it.

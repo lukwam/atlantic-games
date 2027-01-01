@@ -23,6 +23,7 @@ Example, a ``mytool`` command with every atlg command plus a ``sync`` group::
 Commands get atlg's root options (--profile, --cookies, --format and
 --version) and error handling for free.
 """
+
 import datetime
 from typing import Any
 

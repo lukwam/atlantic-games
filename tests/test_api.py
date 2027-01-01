@@ -3,6 +3,7 @@
 Most tests replace the client with a mock; the rest mock the upstream HTTP
 requests with respx. None of them use the network or real cookies.
 """
+
 import base64
 import json
 from unittest import mock
@@ -38,8 +39,10 @@ BRACKET_CITY_URL = "https://d2gknrezp32xyk.cloudfront.net/puzzles"
 
 def jwt(claims: dict) -> str:
     """Return an unsigned JWT with the claims."""
+
     def part(data):
         return base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip("=")
+
     return f"{part({'alg': 'none'})}.{part(claims)}.sig"
 
 
@@ -59,8 +62,17 @@ CROSSWORD = {
     "w": 2,
     "h": 1,
     "box": [["A"], ["B"]],
-    "placedWords": [{"originalTerm": "AB", "nBoxes": 2, "x": 0, "y": 0, "acrossNotDown": True,
-                     "clueNum": "1", "clue": {"clue": "Start"}}],
+    "placedWords": [
+        {
+            "originalTerm": "AB",
+            "nBoxes": 2,
+            "x": 0,
+            "y": 0,
+            "acrossNotDown": True,
+            "clueNum": "1",
+            "clue": {"clue": "Start"},
+        }
+    ],
     "publishTime": 1791000000000,
     "series": "atlantic",
 }
@@ -71,18 +83,38 @@ RABBITHOLE = {
     "questions": [{"id": "1", "questionText": "<p>Q?</p>", "canonicalAnswer": "A"}],
 }
 
-STATE = {"gameKey": "k", "gameDate": "2026-10-09", "progress": "complete",
-         "updatedAt": 1791000000000, "userUUID": "user-1"}
+STATE = {
+    "gameKey": "k",
+    "gameDate": "2026-10-09",
+    "progress": "complete",
+    "updatedAt": 1791000000000,
+    "userUUID": "user-1",
+}
 
 
 @pytest.fixture
 def atl():
     """Serve the API with a mock client and yield the mock."""
     fake = mock.Mock(spec=AsyncAtlanticGamesClient)
-    for name in ("bracket_city", "bracket_city_dates", "bracket_city_game", "bracket_city_games",
-                 "crosswords", "crossword", "crossword_play", "rabbithole", "rabbithole_puzzles",
-                 "rabbithole_game", "rabbithole_games", "trivia_articles", "trivia", "stacks",
-                 "stacks_puzzles", "games", "game"):
+    for name in (
+        "bracket_city",
+        "bracket_city_dates",
+        "bracket_city_game",
+        "bracket_city_games",
+        "crosswords",
+        "crossword",
+        "crossword_play",
+        "rabbithole",
+        "rabbithole_puzzles",
+        "rabbithole_game",
+        "rabbithole_games",
+        "trivia_articles",
+        "trivia",
+        "stacks",
+        "stacks_puzzles",
+        "games",
+        "game",
+    ):
         setattr(fake, name, mock.AsyncMock(name=name))
     fake.account = None
     main.app.dependency_overrides[main.get_client] = lambda: fake
@@ -94,6 +126,7 @@ client = TestClient(main.app)
 
 
 # Bracket City
+
 
 def test_bracket_city_latest_and_date(atl):
     """Bracket City puzzles come back with their solutions."""
@@ -124,11 +157,18 @@ def test_bad_dates_are_rejected_before_calling_the_atlantic(atl):
 def test_bracket_city_games_and_stats(atl):
     """Saved games and stats pass the date range through."""
     games = [
-        BracketCityGame(**{**STATE, "gameDate": "2026-10-09"}, gameSlug="bracket-city", gameId="v1",
-                        gameState={"isComplete": True, "totalKeystrokes": 10, "minimumKeystrokes": 10}),
-        BracketCityGame(**{**STATE, "gameDate": "2026-10-10"}, gameSlug="bracket-city", gameId="v1",
-                        gameState={"isComplete": True, "totalKeystrokes": 20, "minimumKeystrokes": 10,
-                                   "wrongGuesses": 2}),
+        BracketCityGame(
+            **{**STATE, "gameDate": "2026-10-09"},
+            gameSlug="bracket-city",
+            gameId="v1",
+            gameState={"isComplete": True, "totalKeystrokes": 10, "minimumKeystrokes": 10},
+        ),
+        BracketCityGame(
+            **{**STATE, "gameDate": "2026-10-10"},
+            gameSlug="bracket-city",
+            gameId="v1",
+            gameState={"isComplete": True, "totalKeystrokes": 20, "minimumKeystrokes": 10, "wrongGuesses": 2},
+        ),
     ]
     atl.bracket_city_games.return_value = games
     response = client.get("/bracket-city/games?date_start=2026-10-01&date_end=2026-10-31")
@@ -154,6 +194,7 @@ def test_bracket_city_game_none_is_null(atl):
 
 
 # Crosswords
+
 
 def test_crossword_list(atl):
     """Series names are daily and inferno in the API."""
@@ -187,6 +228,7 @@ def test_crossword_play(atl):
 
 # Rabbithole
 
+
 def test_rabbithole_routes(atl):
     puzzle = RabbitholePuzzle(**RABBITHOLE)
     atl.rabbithole.return_value = puzzle
@@ -200,8 +242,12 @@ def test_rabbithole_routes(atl):
 
 
 def test_rabbithole_games_and_stats(atl):
-    game = RabbitholeGame(**STATE, gameSlug="rabbithole", gameId="42",
-                          gameState={"score": 21, "questionResults": ["correct_first_try"] * 7})
+    game = RabbitholeGame(
+        **STATE,
+        gameSlug="rabbithole",
+        gameId="42",
+        gameState={"score": 21, "questionResults": ["correct_first_try"] * 7},
+    )
     atl.rabbithole_games.return_value = [game]
     atl.rabbithole_game.return_value = game
     assert client.get("/rabbithole/games").json()[0]["gameState"]["score"] == 21
@@ -216,10 +262,12 @@ def test_rabbithole_games_and_stats(atl):
 
 # Trivia, Stacks and the games hub
 
+
 def test_trivia(atl):
     atl.trivia_articles.return_value = [TriviaArticle(id="BlogArticle:688280", title="Trivia")]
-    atl.trivia.return_value = TriviaArticle(id="BlogArticle:688280", questions=[
-        {"id": "1", "questionText": "Q?", "canonicalAnswer": "A"}])
+    atl.trivia.return_value = TriviaArticle(
+        id="BlogArticle:688280", questions=[{"id": "1", "questionText": "Q?", "canonicalAnswer": "A"}]
+    )
     assert client.get("/trivia?limit=3").json()[0]["id"] == "BlogArticle:688280"
     atl.trivia_articles.assert_awaited_with(3)
     assert client.get("/trivia/688280").json()["questions"][0]["canonicalAnswer"] == "A"
@@ -246,15 +294,19 @@ def test_games_hub(atl):
 
 # Errors
 
-@pytest.mark.parametrize("error,status", [
-    (AtlanticGamesNotFoundError("No Bracket City puzzle for 2024-01-01", status_code=404), 404),
-    (AtlanticGamesAuthenticationError("This needs you to be logged in"), 401),
-    (AtlanticGamesRateLimitError("HTTP 429", status_code=429), 429),
-    (AtlanticGamesParseError("No game data"), 502),
-    (AtlanticGamesGraphQLError("Something broke", errors=[{"message": "Something broke"}]), 502),
-    (AtlanticGamesHTTPError("HTTP 500 for https://example.com", status_code=500), 502),
-    (httpx.ConnectError("boom"), 502),
-])
+
+@pytest.mark.parametrize(
+    "error,status",
+    [
+        (AtlanticGamesNotFoundError("No Bracket City puzzle for 2024-01-01", status_code=404), 404),
+        (AtlanticGamesAuthenticationError("This needs you to be logged in"), 401),
+        (AtlanticGamesRateLimitError("HTTP 429", status_code=429), 429),
+        (AtlanticGamesParseError("No game data"), 502),
+        (AtlanticGamesGraphQLError("Something broke", errors=[{"message": "Something broke"}]), 502),
+        (AtlanticGamesHTTPError("HTTP 500 for https://example.com", status_code=500), 502),
+        (httpx.ConnectError("boom"), 502),
+    ],
+)
 def test_errors_map_to_http_statuses(atl, error, status):
     """Client errors become HTTP errors with a reason, not 500s."""
     atl.bracket_city.side_effect = error
@@ -276,11 +328,13 @@ def test_account_needs_a_login(atl):
 
 # Cookies and app setup (real client, mocked HTTP)
 
+
 @respx.mock
 def test_only_atlantic_cookies_reach_the_atlantic():
     """Login cookies are passed to The Atlantic's API; other cookies never are."""
-    route = respx.get(GRAPHQL_URL).mock(return_value=httpx.Response(200, json={"data": {
-        "batchGameStates": {"items": [], "unprocessedKeys": []}}}))
+    route = respx.get(GRAPHQL_URL).mock(
+        return_value=httpx.Response(200, json={"data": {"batchGameStates": {"items": [], "unprocessedKeys": []}}})
+    )
     app_client = TestClient(main.app, cookies={"atljwt6": TOKEN, "session": "other-site"})
     response = app_client.get("/bracket-city/2026-10-11/game")
     assert response.status_code == 200
@@ -290,8 +344,7 @@ def test_only_atlantic_cookies_reach_the_atlantic():
 
 @respx.mock
 def test_cookies_are_never_sent_to_puzzle_servers():
-    route = respx.get(f"{BRACKET_CITY_URL}/2026-10-11.json").mock(
-        return_value=httpx.Response(200, json=BRACKET_CITY))
+    route = respx.get(f"{BRACKET_CITY_URL}/2026-10-11.json").mock(return_value=httpx.Response(200, json=BRACKET_CITY))
     response = TestClient(main.app, cookies={"atljwt6": TOKEN}).get("/bracket-city/2026-10-11")
     assert response.status_code == 200
     assert "Cookie" not in route.calls.last.request.headers
@@ -350,8 +403,9 @@ def test_router_mounts_in_your_own_app_with_your_own_client():
     shared = AsyncAtlanticGamesClient(cookies={"atljwt6": TOKEN})
     app.dependency_overrides[main.get_client] = lambda: shared
 
-    route = respx.get(GRAPHQL_URL).mock(return_value=httpx.Response(200, json={"data": {
-        "batchGameStates": {"items": [], "unprocessedKeys": []}}}))
+    route = respx.get(GRAPHQL_URL).mock(
+        return_value=httpx.Response(200, json={"data": {"batchGameStates": {"items": [], "unprocessedKeys": []}}})
+    )
     response = TestClient(app).get("/atlantic/bracket-city/2026-10-11/game")
     assert response.status_code == 200
     assert route.calls.last.request.headers["Cookie"] == f"atljwt6={TOKEN}"
@@ -362,6 +416,7 @@ def test_router_mounts_in_your_own_app_with_your_own_client():
 
 def test_crossword_download(atl):
     import puz
+
     atl.crossword.return_value = CrosswordPuzzle(**CROSSWORD)
     response = client.get("/crosswords/daily/2026-10-09/download")
     assert response.status_code == 200 and response.headers["content-type"] == "application/x-crossword"
@@ -376,6 +431,7 @@ def test_crossword_download(atl):
 
 def test_crossword_download_that_cant_be_exported_is_422(atl):
     from atlgames import AtlanticGamesExportError
+
     atl.crossword.return_value = CrosswordPuzzle(**CROSSWORD)
     with mock.patch("atlgames.formats.export", side_effect=AtlanticGamesExportError("puz", ["a reason"])):
         response = client.get("/crosswords/id/atlantic_20261009/download")

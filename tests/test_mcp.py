@@ -1,4 +1,5 @@
 """MCP server tests, through an in-process MCP client with made-up data."""
+
 import asyncio
 import datetime
 from unittest import mock
@@ -18,59 +19,140 @@ from atlgames.models import StacksPuzzle
 from atlgames.models import TriviaArticle
 
 BRACKET_CITY = BracketCityPuzzle(
-    puzzleDate="2026-10-11", author="Someone", completionText="Well done",
+    puzzleDate="2026-10-11",
+    author="Someone",
+    completionText="Well done",
     initialPuzzle="The [opposite of [color of the sky]] moon rises",
     puzzleSolution="The orange moon rises",
     solutions={"color of the sky": "blue", "opposite of blue": "orange"},
 )
 # 3x3 with a block in the middle: CAT / A#O / BOX.
 CROSSWORD = CrosswordPuzzle(
-    id="atlantic_20261011", title="Sunday", author="Ann Author; edited by Ed Editor", w=3, h=3,
+    id="atlantic_20261011",
+    title="Sunday",
+    author="Ann Author; edited by Ed Editor",
+    w=3,
+    h=3,
     box=[["C", "A", "B"], ["A", "\x00", "O"], ["T", "O", "X"]],
     placedWords=[
-        {"originalTerm": "CAT", "nBoxes": 3, "x": 0, "y": 0, "acrossNotDown": True, "clueNum": "1",
-         "clue": {"clue": "<i>Feline</i>"}},
-        {"originalTerm": "BOX", "nBoxes": 3, "x": 0, "y": 2, "acrossNotDown": True, "clueNum": "3",
-         "clue": {"clue": "Crate"}},
-        {"originalTerm": "CAB", "nBoxes": 3, "x": 0, "y": 0, "acrossNotDown": False, "clueNum": "1",
-         "clue": {"clue": "Taxi"}},
-        {"originalTerm": "TOX", "nBoxes": 3, "x": 2, "y": 0, "acrossNotDown": False, "clueNum": "2",
-         "clue": {"clue": "Poison, briefly"}},
+        {
+            "originalTerm": "CAT",
+            "nBoxes": 3,
+            "x": 0,
+            "y": 0,
+            "acrossNotDown": True,
+            "clueNum": "1",
+            "clue": {"clue": "<i>Feline</i>"},
+        },
+        {
+            "originalTerm": "BOX",
+            "nBoxes": 3,
+            "x": 0,
+            "y": 2,
+            "acrossNotDown": True,
+            "clueNum": "3",
+            "clue": {"clue": "Crate"},
+        },
+        {
+            "originalTerm": "CAB",
+            "nBoxes": 3,
+            "x": 0,
+            "y": 0,
+            "acrossNotDown": False,
+            "clueNum": "1",
+            "clue": {"clue": "Taxi"},
+        },
+        {
+            "originalTerm": "TOX",
+            "nBoxes": 3,
+            "x": 2,
+            "y": 0,
+            "acrossNotDown": False,
+            "clueNum": "2",
+            "clue": {"clue": "Poison, briefly"},
+        },
     ],
 )
 RABBITHOLE = RabbitholePuzzle(
-    id="53", publishedAt="2026-10-09T10:00:00Z", byline="Drew Goins", recirculationBlurb="<em>Read</em> more",
+    id="53",
+    publishedAt="2026-10-09T10:00:00Z",
+    byline="Drew Goins",
+    recirculationBlurb="<em>Read</em> more",
     article={"id": "BlogArticle:1", "title": "About <em>Uno</em>", "url": "https://example.com/1"},
     questions=[
-        {"id": "1", "questionText": "<div>What <strong>card game</strong>?</div>", "canonicalAnswer": "Uno",
-         "validAnswers": ["Uno Flip"], "hintText": "<em>One</em>", "choices": ["Skip-Bo", "Phase 10"]},
-        {"id": "2", "questionText": "<div>Uno's spin-off is named for what sport?</div>",
-         "canonicalAnswer": "Golf", "hintText": "Clubs", "choices": ["Darts", "Polo"]},
-        {"id": "3", "questionText": "<div>Golf's three under par is what bird?</div>",
-         "canonicalAnswer": "Albatross", "validAnswers": ["Double eagle"], "choices": ["Gull", "Pelican"]},
+        {
+            "id": "1",
+            "questionText": "<div>What <strong>card game</strong>?</div>",
+            "canonicalAnswer": "Uno",
+            "validAnswers": ["Uno Flip"],
+            "hintText": "<em>One</em>",
+            "choices": ["Skip-Bo", "Phase 10"],
+        },
+        {
+            "id": "2",
+            "questionText": "<div>Uno's spin-off is named for what sport?</div>",
+            "canonicalAnswer": "Golf",
+            "hintText": "Clubs",
+            "choices": ["Darts", "Polo"],
+        },
+        {
+            "id": "3",
+            "questionText": "<div>Golf's three under par is what bird?</div>",
+            "canonicalAnswer": "Albatross",
+            "validAnswers": ["Double eagle"],
+            "choices": ["Gull", "Pelican"],
+        },
     ],
 )
 TRIVIA = TriviaArticle(
-    id="BlogArticle:688280", title="Atlantic Trivia", url="https://example.com/688280",
+    id="BlogArticle:688280",
+    title="Atlantic Trivia",
+    url="https://example.com/688280",
     datePublished="2026-08-14T10:00:00Z",
-    questions=[{"id": "q1", "questionText": "<p>Which <b>planet</b> is red?</p>", "canonicalAnswer": "Mars",
-                "hintText": "Fourth", "subtext": "<p>Iron oxide.</p>", "topicText": "Space",
-                "relatedArticle": {"title": "Mars", "url": "https://example.com/mars"}}],
+    questions=[
+        {
+            "id": "q1",
+            "questionText": "<p>Which <b>planet</b> is red?</p>",
+            "canonicalAnswer": "Mars",
+            "hintText": "Fourth",
+            "subtext": "<p>Iron oxide.</p>",
+            "topicText": "Space",
+            "relatedArticle": {"title": "Mars", "url": "https://example.com/mars"},
+        }
+    ],
 )
 STACKS = StacksPuzzle(date="2026-08-24", id=433, wordStrings=["AB"], blackPos="--", solution=[0])
 
 
 def bracket_game(date, progress="complete", **state):
-    data = {"solvedExpressions": [], "totalKeystrokes": 10, "minimumKeystrokes": 8, "wrongGuesses": 1,
-            "peekedClues": [], "solvedOnPubDate": True, **state}
-    return BracketCityGame(gameKey=f"bracket-city#{date}#v1", gameSlug="bracket-city", gameDate=date,
-                           gameId="v1", progress=progress, gameState=data)
+    data = {
+        "solvedExpressions": [],
+        "totalKeystrokes": 10,
+        "minimumKeystrokes": 8,
+        "wrongGuesses": 1,
+        "peekedClues": [],
+        "solvedOnPubDate": True,
+        **state,
+    }
+    return BracketCityGame(
+        gameKey=f"bracket-city#{date}#v1",
+        gameSlug="bracket-city",
+        gameDate=date,
+        gameId="v1",
+        progress=progress,
+        gameState=data,
+    )
 
 
 def rabbithole_game(results, progress="inProgress", score=3):
-    return RabbitholeGame(gameKey="rabbithole#2026-10-09#53", gameSlug="rabbithole", gameDate="2026-10-09",
-                          gameId="53", progress=progress,
-                          gameState={"questionResults": results, "score": score})
+    return RabbitholeGame(
+        gameKey="rabbithole#2026-10-09#53",
+        gameSlug="rabbithole",
+        gameDate="2026-10-09",
+        gameId="53",
+        progress=progress,
+        gameState={"questionResults": results, "score": score},
+    )
 
 
 @pytest.fixture
@@ -94,6 +176,7 @@ def call(name, arguments=None):
     async def run():
         async with Client(mcp_server.server) as client:
             return await client.call_tool(name, arguments or {})
+
     return asyncio.run(run())
 
 
@@ -112,12 +195,30 @@ def test_tools_are_listed_with_descriptions_and_annotations():
     async def run():
         async with Client(mcp_server.server) as client:
             return (await client.list_tools()).tools
+
     tools = {t.name: t for t in asyncio.run(run())}
     assert set(tools) == {
-        "bracket_city", "check_bracket_city_answer", "bracket_city_peek", "crossword", "check_crossword_answer",
-        "crossword_archive", "crossword_progress", "rabbithole", "check_rabbithole_answer", "rabbithole_archive",
-        "trivia_archive", "trivia", "check_trivia_answer", "stacks", "games", "account", "bracket_city_history",
-        "bracket_city_stats", "rabbithole_history", "rabbithole_stats", "export_crossword",
+        "bracket_city",
+        "check_bracket_city_answer",
+        "bracket_city_peek",
+        "crossword",
+        "check_crossword_answer",
+        "crossword_archive",
+        "crossword_progress",
+        "rabbithole",
+        "check_rabbithole_answer",
+        "rabbithole_archive",
+        "trivia_archive",
+        "trivia",
+        "check_trivia_answer",
+        "stacks",
+        "games",
+        "account",
+        "bracket_city_history",
+        "bracket_city_stats",
+        "rabbithole_history",
+        "rabbithole_stats",
+        "export_crossword",
     }
     for name, t in tools.items():
         assert t.description and len(t.description) > 40, name
@@ -146,8 +247,9 @@ def test_bracket_city_hides_answers_unless_asked(atl):
 
 
 def test_bracket_city_saved_progress(atl):
-    atl.bracket_city_game.return_value = bracket_game("2026-10-11", "inProgress",
-                                                      solvedExpressions=["color of the sky"])
+    atl.bracket_city_game.return_value = bracket_game(
+        "2026-10-11", "inProgress", solvedExpressions=["color of the sky"]
+    )
     view = data(call("bracket_city", {"use_saved_progress": True}))
     assert view["puzzle"] == "The [opposite of blue] moon rises"
     assert view["saved_game"] == {"progress": "inProgress", "wrong_guesses": 1, "peeks": 0, "mega_peeks": 0}
@@ -156,7 +258,11 @@ def test_bracket_city_saved_progress(atl):
 
 def test_bracket_city_check_and_peek(atl):
     assert data(call("check_bracket_city_answer", {"clue": 2, "guess": "red"})) == {
-        "date": "2026-10-11", "number": 2, "clue": "color of the sky", "correct": False}
+        "date": "2026-10-11",
+        "number": 2,
+        "clue": "color of the sky",
+        "correct": False,
+    }
     right = data(call("check_bracket_city_answer", {"clue": "[color of the sky]", "guess": " Blue!"}))
     assert right["correct"] and right["answer"] == "blue"
     peek = data(call("bracket_city_peek", {"clue": "1"}))
@@ -171,8 +277,14 @@ def test_crossword_entries(atl):
     assert hidden["grid"] == ["...", ".#.", "..."]
     assert hidden["constructor"] == "Ann Author" and hidden["editor"] == "Ed Editor"
     assert hidden["id"] == "atlantic_20261011" and hidden["size"] == "3x3" and "clues" not in hidden
-    assert hidden["entries"][0] == {"id": "1-Across", "direction": "Across", "clue": "Feline", "length": 3,
-                                    "start": [0, 0], "crossings": ["1-Down", "2-Down"]}
+    assert hidden["entries"][0] == {
+        "id": "1-Across",
+        "direction": "Across",
+        "clue": "Feline",
+        "length": 3,
+        "start": [0, 0],
+        "crossings": ["1-Down", "2-Down"],
+    }
     atl.crossword.assert_called_with(date="2026-10-11", series="daily")
     shown = data(call("crossword", {"series": "inferno", "puzzle_id": "x1", "include_answers": True}))
     assert shown["grid"] == ["CAT", "A#O", "BOX"] and shown["entries"][1]["answer"] == "BOX"
@@ -190,8 +302,10 @@ def test_check_crossword_answer(atl):
 
 def test_crossword_progress(atl):
     from atlgames.models import CrosswordPlay
-    atl.crossword_play.return_value = CrosswordPlay(id="atlantic_20261011", playState=2, timeTaken=300,
-                                                    nCorrectEntries=4, revealUsed=False)
+
+    atl.crossword_play.return_value = CrosswordPlay(
+        id="atlantic_20261011", playState=2, timeTaken=300, nCorrectEntries=4, revealUsed=False
+    )
     progress = data(call("crossword_progress"))
     assert progress["status"] == "solved" and progress["seconds"] == 300 and progress["correct_entries"] == 4
     assert progress["entries"] == 4 and progress["help"] == []
@@ -205,8 +319,12 @@ def test_rabbithole_shows_questions_up_to_the_current_one(atl):
 
     second = data(call("rabbithole", {"answered": 1, "include_hints": True, "include_choices": True}))
     assert second["questions"][0]["answer"] == "Uno"
-    assert second["questions"][1] == {"number": 2, "question": "Uno's spin-off is named for what sport?",
-                                      "hint": "Clubs", "choices": ["Darts", "Golf", "Polo"]}
+    assert second["questions"][1] == {
+        "number": 2,
+        "question": "Uno's spin-off is named for what sport?",
+        "hint": "Clubs",
+        "choices": ["Darts", "Golf", "Polo"],
+    }
 
     shown = data(call("rabbithole", {"include_answers": True}))
     assert [q["answer"] for q in shown["questions"]] == ["Uno", "Golf", "Albatross"]
@@ -220,8 +338,13 @@ def test_rabbithole_saved_progress_and_check(atl):
     assert view["saved_game"]["results"] == ["correct_first_try", "incorrect"]
 
     right = data(call("check_rabbithole_answer", {"question": 1, "guess": "uno flip"}))
-    assert right == {"id": "53", "question": 1, "correct": True, "answer": "Uno",
-                     "next_question": "Uno's spin-off is named for what sport?"}
+    assert right == {
+        "id": "53",
+        "question": 1,
+        "correct": True,
+        "answer": "Uno",
+        "next_question": "Uno's spin-off is named for what sport?",
+    }
     assert data(call("check_rabbithole_answer", {"question": 3, "guess": "Double Eagle"}))["correct"]
     wrong = data(call("check_rabbithole_answer", {"question": 2, "guess": "tennis"}))
     assert wrong == {"id": "53", "question": 2, "correct": False}
@@ -231,11 +354,11 @@ def test_rabbithole_saved_progress_and_check(atl):
 
 def test_rabbithole_archive_hides_answers(atl):
     atl.rabbithole_puzzles.return_value = [RABBITHOLE]
-    assert data(call("rabbithole_archive")) == [{"date": "2026-10-09", "id": "53", "byline": "Drew Goins",
-                                                 "question_count": 3}]
+    assert data(call("rabbithole_archive")) == [
+        {"date": "2026-10-09", "id": "53", "byline": "Drew Goins", "question_count": 3}
+    ]
     atl.rabbithole_puzzles.assert_called_with("2026-09-12", "2026-10-11")
-    assert "after date_end" in error(call("rabbithole_archive", {"date_start": "2026-10-11",
-                                                                 "date_end": "2026-10-01"}))
+    assert "after date_end" in error(call("rabbithole_archive", {"date_start": "2026-10-11", "date_end": "2026-10-01"}))
 
 
 def test_trivia_and_stacks(atl):
@@ -267,17 +390,33 @@ def test_stats_and_history(atl):
     atl.bracket_city_dates.return_value = ["2026-10-09", "2026-10-10", "2026-10-11"]
     rows = data(call("bracket_city_history", {"date_start": "yesterday"}))
     assert [r["date"] for r in rows] == ["2026-10-11", "2026-10-10"]
-    assert rows[1] == {"date": "2026-10-10", "status": "complete", "solved_clues": 0, "wrong_guesses": 1,
-                       "keystrokes": 10, "minimum_keystrokes": 8, "efficiency": 0.8, "peeks": 0, "hints": 0,
-                       "solved_on_the_day": True}
+    assert rows[1] == {
+        "date": "2026-10-10",
+        "status": "complete",
+        "solved_clues": 0,
+        "wrong_guesses": 1,
+        "keystrokes": 10,
+        "minimum_keystrokes": 8,
+        "efficiency": 0.8,
+        "peeks": 0,
+        "hints": 0,
+        "solved_on_the_day": True,
+    }
     atl.bracket_city_games.assert_called_with("2026-10-10", "2026-10-11")
 
     atl.rabbithole_games.return_value = [rabbithole_game(["correct_first_try"] * 3, "complete", 9)]
     assert data(call("rabbithole_stats"))["perfect"] == 1
     atl.rabbithole_puzzles.return_value = [RABBITHOLE]
-    assert data(call("rabbithole_history")) == [{"date": "2026-10-09", "id": "53", "status": "complete",
-                                                 "score": 9, "max_score": 9,
-                                                 "results": ["correct_first_try"] * 3}]
+    assert data(call("rabbithole_history")) == [
+        {
+            "date": "2026-10-09",
+            "id": "53",
+            "status": "complete",
+            "score": 9,
+            "max_score": 9,
+            "results": ["correct_first_try"] * 3,
+        }
+    ]
 
 
 def test_errors_are_actionable(atl):
@@ -327,6 +466,7 @@ def test_cookie_errors_never_show_values(monkeypatch):
 
 def test_export_crossword_writes_a_file(atl, tmp_path):
     import puz
+
     target = tmp_path / "out" / "cw.puz"
     saved = data(call("export_crossword", {"path": str(target), "date": "2026-10-11"}))
     assert saved["path"] == str(target.resolve()) and saved["format"] == "puz" and saved["bytes"] > 0

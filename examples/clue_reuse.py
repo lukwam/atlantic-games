@@ -5,6 +5,7 @@ Contains spoilers for the crosswords it looks at.
     pip install atlantic-games
     python clue_reuse.py --days 30
 """
+
 import argparse
 import collections
 import datetime

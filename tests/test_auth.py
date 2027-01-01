@@ -1,4 +1,5 @@
 """Cookie parsing and the account read from them. Every token here is made up."""
+
 import datetime
 import json
 
@@ -17,16 +18,23 @@ TOKEN = session_token()
 OTHER_UUID = "00000000-0000-4000-8000-000000000002"
 
 
-@pytest.mark.parametrize("cookies", [
-    {"atljwt6": TOKEN, "atljwt": "abc"},
-    [{"name": "atljwt6", "value": TOKEN, "domain": ".theatlantic.com", "httpOnly": True},
-     {"name": "atljwt", "value": "abc"}],
-    f"atljwt6={TOKEN}; atljwt=abc",
-    f"  atljwt6={TOKEN};atljwt=abc; ",
-    json.dumps([{"name": "atljwt6", "value": TOKEN, "domain": ".theatlantic.com"}, {"name": "atljwt", "value": "abc"}],
-               indent=2),
-    json.dumps({"atljwt6": TOKEN, "atljwt": "abc"}),
-])
+@pytest.mark.parametrize(
+    "cookies",
+    [
+        {"atljwt6": TOKEN, "atljwt": "abc"},
+        [
+            {"name": "atljwt6", "value": TOKEN, "domain": ".theatlantic.com", "httpOnly": True},
+            {"name": "atljwt", "value": "abc"},
+        ],
+        f"atljwt6={TOKEN}; atljwt=abc",
+        f"  atljwt6={TOKEN};atljwt=abc; ",
+        json.dumps(
+            [{"name": "atljwt6", "value": TOKEN, "domain": ".theatlantic.com"}, {"name": "atljwt", "value": "abc"}],
+            indent=2,
+        ),
+        json.dumps({"atljwt6": TOKEN, "atljwt": "abc"}),
+    ],
+)
 def test_parse_cookies(cookies):
     """Cookies can be a dict, a Cookie-Editor JSON export (as a list or a
     string), a JSON object string or a Cookie header string."""
@@ -48,14 +56,17 @@ def test_parse_header_values_with_equals_signs():
     assert parse_cookies("a=b=c; d=; junk") == {"a": "b=c", "d": ""}
 
 
-@pytest.mark.parametrize("cookies", [
-    {"atljwt6": "SECRET\nVALUE"},
-    {"atljwt6": "SECRET;VALUE"},
-    {"bad name": "SECRETVALUE"},
-    '[{"name": "atljwt6", "value": "SECRETVALUE"',
-    [{"name": "atljwt6"}, {"value": "SECRETVALUE"}],
-    ["SECRETVALUE"],
-])
+@pytest.mark.parametrize(
+    "cookies",
+    [
+        {"atljwt6": "SECRET\nVALUE"},
+        {"atljwt6": "SECRET;VALUE"},
+        {"bad name": "SECRETVALUE"},
+        '[{"name": "atljwt6", "value": "SECRETVALUE"',
+        [{"name": "atljwt6"}, {"value": "SECRETVALUE"}],
+        ["SECRETVALUE"],
+    ],
+)
 def test_bad_cookies_never_show_their_values(cookies):
     with pytest.raises(ValueError) as info:
         parse_cookies(cookies)
@@ -86,11 +97,16 @@ def test_account_from_session_cookie():
 
 
 def test_account_with_entitlements():
-    entitlements = fake_jwt({"uuid": USER_UUID, "premium_access": True, "paymeter_access": True,
-                             "ad_free": False, "staff": False})
+    entitlements = fake_jwt(
+        {"uuid": USER_UUID, "premium_access": True, "paymeter_access": True, "ad_free": False, "staff": False}
+    )
     account = account_from_cookies({"atljwt6": TOKEN, "atljwt": entitlements})
     assert (account.premium_access, account.paymeter_access, account.ad_free, account.staff) == (
-        True, True, False, False)
+        True,
+        True,
+        False,
+        False,
+    )
 
 
 def test_account_ignores_someone_elses_entitlements():

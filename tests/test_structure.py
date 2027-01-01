@@ -1,4 +1,5 @@
 """Crossword structure, on decoded Amuse Labs puzzles."""
+
 import pytest
 
 from atlgames import amuse
@@ -56,8 +57,14 @@ def test_entries_cover_every_letter(name):
 
 
 def test_circled_shaded_and_rebus_squares():
-    p = puzzle(cellInfos=[{"x": 2, "y": 0, "isCircled": True}, {"x": 3, "y": 0, "bgColor": "#ccc"},
-                          {"x": 0, "y": 0, "bgColor": "#ccc"}, "junk"])
+    p = puzzle(
+        cellInfos=[
+            {"x": 2, "y": 0, "isCircled": True},
+            {"x": 3, "y": 0, "bgColor": "#ccc"},
+            {"x": 0, "y": 0, "bgColor": "#ccc"},
+            "junk",
+        ]
+    )
     p.box[4][0] = "FA"
     squares = p.squares()
     assert squares[2].circled and not squares[2].shaded
@@ -75,5 +82,5 @@ def test_entries_without_numbers():
     unnumbered = [e for e in entries if e.number is None]
     assert {e.id for e in unnumbered} == {"Across-1", "A-Across"}
     across = [e for e in entries if e.direction == "Across"]
-    assert entries[:len(across)] == across  # Across first
+    assert entries[: len(across)] == across  # Across first
     assert {e.id for e in across[-2:]} == {"Across-1", "A-Across"}  # unnumbered last

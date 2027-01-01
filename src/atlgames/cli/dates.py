@@ -1,4 +1,5 @@
 """Date parsing for atlg, in New York time, when The Atlantic's puzzles change."""
+
 import datetime
 from collections.abc import Iterator
 
@@ -53,9 +54,7 @@ def parse_date(value: str, game: str | None = None) -> datetime.date:
     try:
         return datetime.date.fromisoformat(text)
     except ValueError:
-        raise ValueError(
-            f"Invalid date {value!r}: use YYYY-MM-DD, today, yesterday, tomorrow or a weekday"
-        ) from None
+        raise ValueError(f"Invalid date {value!r}: use YYYY-MM-DD, today, yesterday, tomorrow or a weekday") from None
 
 
 def date_range(start: datetime.date, end: datetime.date) -> Iterator[datetime.date]:

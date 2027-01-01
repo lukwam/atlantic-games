@@ -10,6 +10,7 @@ games.
 
 Exits 1 if any check fails.
 """
+
 import argparse
 import datetime
 import json
@@ -127,6 +128,7 @@ def checks(client: AtlanticGamesClient, today: datetime.date) -> list[tuple[str,
 
 def user_checks(client: AtlanticGamesClient) -> list[tuple[str, Callable[[], str]]]:
     """Checks that need cookies. Details avoid personal data."""
+
     def account() -> str:
         account = client.account
         assert account and not account.expired, "the atljwt6 cookie has expired"
@@ -145,8 +147,12 @@ def user_checks(client: AtlanticGamesClient) -> list[tuple[str, Callable[[], str
         play = client.crossword_play(client.crosswords(limit=1)[0].puzzleId)
         return "today's crossword started" if play.started else "today's crossword not started"
 
-    return [("Account", account), ("Bracket City games", bracket_city_games),
-            ("Rabbithole game", rabbithole_game), ("Crossword play", crossword_play)]
+    return [
+        ("Account", account),
+        ("Bracket City games", bracket_city_games),
+        ("Rabbithole game", rabbithole_game),
+        ("Crossword play", crossword_play),
+    ]
 
 
 def describe(err: Exception) -> str:
@@ -170,8 +176,7 @@ def run(name: str, check: Callable[[], str]) -> dict:
     except Exception as err:  # noqa: BLE001 - every failure is reported
         detail, ok = describe(err), False
         # The stack without exception messages, which could include response data.
-        print(f"{name} failed: {detail}", "".join(traceback.format_tb(err.__traceback__)),
-              sep="\n", file=sys.stderr)
+        print(f"{name} failed: {detail}", "".join(traceback.format_tb(err.__traceback__)), sep="\n", file=sys.stderr)
     return {"name": name, "ok": ok, "detail": detail, "seconds": round(time.monotonic() - start, 2)}
 
 
@@ -193,8 +198,13 @@ def main() -> int:
         print(f"{'PASS' if r['ok'] else 'FAIL'}  {r['name']:<22} {r['detail']}")
     print(f"\n{passed}/{len(results)} checks passed")
 
-    report = {"checked_at": now.isoformat(timespec="seconds"), "version": atlgames.__version__,
-              "passed": passed, "total": len(results), "results": results}
+    report = {
+        "checked_at": now.isoformat(timespec="seconds"),
+        "version": atlgames.__version__,
+        "passed": passed,
+        "total": len(results),
+        "results": results,
+    }
     if args.json:
         with open(args.json, "w") as file:
             json.dump(report, file, indent=2)
@@ -209,9 +219,11 @@ def main() -> int:
             json.dump(badge, file)
     if args.summary:
         with open(args.summary, "a") as file:
-            file.write(f"## Atlantic live check: {passed}/{len(results)} passing\n\n"
-                       f"{now:%Y-%m-%d %H:%M %Z}, atlantic-games {atlgames.__version__}\n\n"
-                       "| | Check | Detail | Seconds |\n|---|---|---|---|\n")
+            file.write(
+                f"## Atlantic live check: {passed}/{len(results)} passing\n\n"
+                f"{now:%Y-%m-%d %H:%M %Z}, atlantic-games {atlgames.__version__}\n\n"
+                "| | Check | Detail | Seconds |\n|---|---|---|---|\n"
+            )
             for r in results:
                 detail = r["detail"].replace("|", "\\|")
                 file.write(f"| {'✅' if r['ok'] else '❌'} | {r['name']} | {detail} | {r['seconds']} |\n")
