@@ -17,6 +17,7 @@ from dataclasses import field
 from typing import Any
 from typing import Generator
 from typing import Mapping
+from typing import TypeVar
 
 import httpx
 
@@ -59,7 +60,8 @@ class Request:
     not_found: str | None = None
 
 
-Operation = Generator[Request, Any, Any]
+T = TypeVar("T")
+Operation = Generator[Request, Any, T]
 
 
 def graphql(query: str, variables: Mapping[str, Any] | None = None, auth: bool = False,
@@ -258,7 +260,7 @@ def _graphql_result(request: Request, body: dict, response: httpx.Response):
                                     errors=errors, status_code=max(statuses, default=None), response=response)
 
 
-def run_sync(client: httpx.Client, settings: Settings, operation: Operation):
+def run_sync(client: httpx.Client, settings: Settings, operation: Operation[T]) -> T:
     """Run an operation with a sync httpx client and return its result.
 
     Errors from a request are thrown into the operation, so it can catch
@@ -293,7 +295,7 @@ def _send_sync(client: httpx.Client, settings: Settings, request: Request):
         attempt += 1
 
 
-async def run_async(client: httpx.AsyncClient, settings: Settings, operation: Operation):
+async def run_async(client: httpx.AsyncClient, settings: Settings, operation: Operation[T]) -> T:
     """Run an operation with an async httpx client and return its result."""
     try:
         request = next(operation)

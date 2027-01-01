@@ -64,12 +64,14 @@ def archive_items(client: AtlanticGamesClient, game: ArchiveGame, days: list) ->
     elif game in (ArchiveGame.crossword, ArchiveGame.inferno):
         series = "daily" if game == ArchiveGame.crossword else "inferno"
         for item in client.crosswords(series, first, last):
-            by_date.setdefault(item.date, []).append(
-                (item.puzzleId, functools.partial(client.crossword, puzzle_id=item.puzzleId, series=series)))
+            if item.date:
+                by_date.setdefault(item.date, []).append(
+                    (item.puzzleId, functools.partial(client.crossword, puzzle_id=item.puzzleId, series=series)))
     elif game == ArchiveGame.rabbithole:
         for puzzle in client.rabbithole_puzzles(first, last):
             # The list already has every question and answer.
-            by_date.setdefault(puzzle.date, []).append((puzzle.id, functools.partial(lambda p: p, puzzle)))
+            if puzzle.date:
+                by_date.setdefault(puzzle.date, []).append((puzzle.id, functools.partial(lambda p: p, puzzle)))
     elif game == ArchiveGame.trivia:
         for article in client.trivia_articles():
             if article.date and article.date < first:

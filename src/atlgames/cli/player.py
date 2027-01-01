@@ -26,6 +26,8 @@ from atlgames.cli.puzzles import Series
 from atlgames.cli.puzzles import SeriesOption
 from atlgames.cli.state import date_arg
 from atlgames.cli.state import state
+from atlgames.models import BracketCityGame
+from atlgames.models import RabbitholeGame
 from atlgames.stats import bracket_city_stats
 from atlgames.stats import rabbithole_stats
 
@@ -88,6 +90,7 @@ def stats(
         rabbit = rabbithole_stats(client.rabbithole_games(first, last))
 
     if game == Game.all:
+        assert bracket is not None and rabbit is not None
         data = [
             {"game": "Bracket City", "played": bracket.played, "completed": bracket.completed,
              "current_streak": bracket.current_streak, "longest_streak": bracket.longest_streak,
@@ -156,11 +159,13 @@ def today(fmt: FormatOption = None) -> None:
     if rabbit:
         keys.append(("rabbithole", day, rabbit[0].id))
     saved = {(s.gameSlug, s.gameId): s for s in client.game_states(keys)}
-    bracket = views.bracket_city_result(day, saved.get(("bracket-city", "v1")))
+    bc_saved = saved.get(("bracket-city", "v1"))
+    bracket = views.bracket_city_result(day, bc_saved if isinstance(bc_saved, BracketCityGame) else None)
     rows = [{"game": "Bracket City", "status": bracket["status"],
              "detail": f"{bracket['solved_clues']} clues solved" if bracket["status"] != "not played" else ""}]
     if rabbit:
-        result = views.rabbithole_result(rabbit[0], saved.get(("rabbithole", rabbit[0].id)))
+        rh_saved = saved.get(("rabbithole", rabbit[0].id))
+        result = views.rabbithole_result(rabbit[0], rh_saved if isinstance(rh_saved, RabbitholeGame) else None)
         rows.append({"game": "Rabbithole", "status": result["status"],
                      "detail": "".join(RESULT_ICONS.get(r, "") for r in result["results"])
                      + (f" {result['score']}/{result['max_score']}" if result["score"] is not None else "")})
@@ -214,7 +219,9 @@ def history_bracket_city(start: FromOption = None, end: ToOption = None, fmt: Fo
     first, last = date_window(start, end, "bracket-city")
     client = state.client()
     days = [d for d in client.bracket_city_dates() if first.isoformat() <= d <= last.isoformat()]
-    rows = views.bracket_city_results(days, client.game_states([("bracket-city", d, "v1") for d in days]))
+    games = [g for g in client.game_states([("bracket-city", d, "v1") for d in days])
+             if isinstance(g, BracketCityGame)]
+    rows = views.bracket_city_results(days, games)
 
     def table(data):
         t = Table(title=f"Bracket City {first} to {last}", title_justify="left", header_style="bold")
@@ -240,7 +247,9 @@ def history_rabbithole(start: FromOption = None, end: ToOption = None, fmt: Form
     first, last = date_window(start, end, "rabbithole")
     client = state.client()
     puzzles = client.rabbithole_puzzles(first.isoformat(), last.isoformat())
-    rows = views.rabbithole_results(puzzles, client.game_states([("rabbithole", p.date, p.id) for p in puzzles]))
+    games = [g for g in client.game_states([("rabbithole", p.date, p.id) for p in puzzles if p.date])
+             if isinstance(g, RabbitholeGame)]
+    rows = views.rabbithole_results(puzzles, games)
 
     def table(data):
         t = Table(title=f"Rabbithole {first} to {last}", title_justify="left", header_style="bold")
